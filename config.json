@@ -1,0 +1,13 @@
+{
+  "domain": "zenvystudio.com",
+  "legal_name": "Zenvy Studio",
+  "buy_url": "YOUR_DODO_CHECKOUT_LINK",
+  "refund_days": 7,
+  "price_usd": "$15",
+  "price_inr": "₹499",
+  "effective": "29 November 2026",
+  "version": "0.4.9",
+  "ccx_note": "Windows and macOS",
+  "discord_url": "YOUR_DISCORD_INVITE_LINK",
+  "trial_days": 7
+}
