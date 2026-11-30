@@ -1,0 +1,6 @@
+[
+  {"id":"binsync","name":"BinSync","type":"Plugin","kind":"plugin","tagline":"Your disk folders and your Premiere bins, always in sync.",
+   "desc":"Keeps your Premiere Pro bins in step with the folders on your disk, so your project always matches your files. Drop a file in a folder and it shows up in the bin.",
+   "features":["Folder to bin, automatically","Asks before it moves anything","Built for real projects","Native Premiere Pro panel"],
+   "compat":"Premiere Pro 25.6 or later","licence":"One key, 2 computers","free":false,"usd":"$15","inr":"₹499","version":"0.4.9","media":"panel","video":"/binsync-explainer.mp4","poster":"/binsync-poster.jpg"}
+]
