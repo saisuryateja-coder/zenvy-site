@@ -91,7 +91,7 @@
   }
 
   /* ---- store grid ---- */
-  var SOON = '<div class="pcard soon-card rv"><div class="cover soon"><span class="tag">Coming soon</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>';
+  var SOON = '<div class="pcard soon-card rv"><div class="cover soon"><span class="tag">More to come</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>';
   function card(p, i) {
     var cover = safe(p.cover);
     return '<a class="pcard rv" style="--d:' + (i * 80) + 'ms" href="' + esc(href(p)) + '"><div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '<span class="cv-t">' + esc(p.type) + "</span>") + '<span class="tag">' + esc(p.type) + '</span></div><div class="pb"><h3>' + esc(p.name) + "</h3><p>" + esc(p.tagline) + '</p><div class="pf">' + (p.free ? '<span class="free">Free</span>' : '<span class="price">' + esc(p.price) + "</span>") + '<span class="go">' + (p.free ? "Get it" : "View") + "<span>" + ARR15 + "</span></span></div></div></a>";
@@ -135,7 +135,7 @@
   function fileLinks(files) { return files.map(function (f) { return '<a class="dl" href="' + esc(safe(f.url)) + '"><span>' + esc(f.name) + "</span>" + DLI + "</a>"; }).join(""); }
   function filesModal(p) { openModal("<h2>" + esc(p.name) + "</h2><p>Your download is ready.</p>" + fileLinks(p.files), "Download"); }
   function emailForm(kind, p, intro, cta, withAgree) {
-    return "<h2>" + esc(kind === "trial" ? "Start your 7-day free trial" : "Checkout opens soon") + "</h2><p>" + intro + '</p><form id="zvform" novalidate style="display:flex;flex-direction:column;gap:14px"><input class="field" type="email" name="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address">' +
+    return "<h2>" + esc(kind === "trial" ? "Start your 7-day free trial" : "Get your purchase link") + "</h2><p>" + intro + '</p><form id="zvform" novalidate style="display:flex;flex-direction:column;gap:14px"><input class="field" type="email" name="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address">' +
       (withAgree ? '<label class="chk"><input type="checkbox" name="agree"><span>I agree to the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>.</span></label>' : "") +
       '<div class="err" role="alert"></div><button class="btn" type="submit">' + cta + '<span class="dot">' + ARR + "</span></button></form>";
   }
@@ -155,7 +155,7 @@
     });
   }
   function waitModal(p) {
-    openModal(emailForm("wait", p, "We’re finishing payment setup. Leave your email and we’ll send you the checkout link for <b>" + esc(p.name) + "</b> the moment it’s live.", "Notify me", false), "Checkout opens soon");
+    openModal(emailForm("wait", p, "We’re finishing payment setup. Leave your email and we’ll send you the checkout link for <b>" + esc(p.name) + "</b> the moment it’s live.", "Notify me", false), "Get your purchase link");
     wire(function (email, f, err, btn) {
       btn.disabled = true;
       post("/api/waitlist", { product: p.id, email: email }).then(function () {

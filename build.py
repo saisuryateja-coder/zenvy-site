@@ -60,7 +60,7 @@ def panel():
 
 def card(p, i=0):
     return f'<a class="pcard rv" style="--d:{i*80}ms" href="/{p["id"]}/"><div class="cover"><img src="{p["poster"]}" alt="" loading="lazy"><span class="tag">{E(p["type"])}</span></div><div class="pb"><h3>{E(p["name"])}</h3><p>{E(p["tagline"])}</p><div class="pf"><span class="price" data-price="{p["id"]}">&nbsp;</span><span class="go">View<span>{ico("arr",15)}</span></span></div></div></a>'
-SOON = '<div class="pcard soon-card rv" style="--d:80ms"><div class="cover soon"><span class="tag">Coming soon</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>'
+SOON = '<div class="pcard soon-card rv" style="--d:80ms"><div class="cover soon"><span class="tag">More to come</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>'
 
 FAQ = [("What happens after the 7-day trial?", "The plugin pauses after 7 days. Buy it and you keep using it with a licence key. Nothing is deleted from your projects."),
  ("Can I get a refund?", "Paid plugins are refundable within 7 days of purchase. Paid assets (presets, MOGRTs, project files) and anything free are not refundable, so check the preview before you buy."),
@@ -96,7 +96,7 @@ pages["store"] = page("store", "Store", "Premiere Pro and After Effects plugins,
 # ---------- PRODUCT
 def product_page(p):
     buybtn = (f'<a class="btn" href="{E(C["buy_url"])}" rel="noopener">Buy {E(p["name"])}<span class="dot">{ico("arr",18)}</span></a>' if LIVE
-              else f'<span class="btn off" aria-disabled="true">Checkout opening soon</span>')
+              else f'<span class="btn off" aria-disabled="true">Buy BinSync</span>')
     notes = [f"{TD}-day free trial, no card needed", f"One payment, no subscription", f"{RD}-day refund on paid plugins", "Support on Discord"]
     feats = "".join(f'<div class="feat rv" style="--d:{i*90}ms"><span class="n">0{i+1}</span><h3>{E(f)}</h3></div>' for i, f in enumerate(p["features"]))
     return page(p["id"], f'{p["name"]} · Premiere Pro folder sync plugin', f'{p["tagline"]} One-time payment, {TD}-day free trial, 2 computers per licence.', f"""
