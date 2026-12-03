@@ -171,6 +171,9 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 /* buttons without the round arrow dot: even padding, centred */
 .btn.nd,.btn:not(:has(.dot)){padding-left:26px;padding-right:26px;justify-content:center}.btn.sm.nd,.btn.sm:not(:has(.dot)){padding-left:20px;padding-right:20px}.btn svg{flex:none}
 .btn.ghost,.btn.lime,.btn.off{padding-left:26px;padding-right:26px}
+
+.loopmedia{padding:0}.loopmedia video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.loopmedia{min-height:0;aspect-ratio:4/3;align-self:flex-start}@media (max-width:760px){.loopmedia{flex-basis:100%}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
@@ -179,7 +182,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 <button class="burger" id="burger" type="button" aria-label="Open menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg></button></header>
 <main id="main">
 <a class="pillbtn back" href="/store/"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the store</a>
-<div class="pgrid"><div class="media"><div class="fw" style="width:100%"><div class="panel" aria-label="BinSync panel preview"><div class="top"><span><span style="font-weight:300">Bin</span><b>Sync</b></span><span class="st"><i></i>Synced</span></div><div class="cnt"><b id="pcnt">248</b><span>files in sync</span></div><div class="fr"><span>Footage</span><span>/Project/Footage · 186</span></div><div class="fr"><span>SFX</span><span>/Project/SFX · 41</span></div><div class="fr"><span>Music</span><span>/Project/Music · 21</span></div><div class="act" id="pact"><div class="arow old">interview_b02.mov → Footage</div></div></div><span class="chipfloat" style="left:0;top:0;--r:-4deg;transform:rotate(-4deg)">Folder → Bin</span><span class="chipfloat" style="right:0;bottom:0;--r:4deg;transform:rotate(4deg);background:#fff">Bin → Folder</span></div></div>
+<div class="pgrid"><div class="media loopmedia"><video autoplay muted loop playsinline preload="auto" poster="/binsync-loop-poster.jpg" aria-label="BinSync moving files from folders into Premiere bins"><source src="/binsync-loop.mp4" type="video/mp4"></video></div>
 <div class="buy"><div class="row"><span class="pill">Plugin</span></div><h1>BinSync</h1><p class="sub2" style="font-size:18px">Keeps your Premiere Pro bins in step with the folders on your disk, so your project always matches your files. Drop a file in a folder and it shows up in the bin.</p>
 <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" data-price="binsync">&nbsp;</span><span class="sub2" style="font-weight:500">one-time payment</span></div>
 <div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-direction:column;gap:12px" data-product="binsync"><span class="btn off" aria-disabled="true">Buy BinSync</span></div></div>
