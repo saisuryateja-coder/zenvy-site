@@ -10,7 +10,9 @@ CSS = open(f"{R}/site.css").read()
 DL = C["discord_url"] if "YOUR" not in C["discord_url"] else "#"
 TD = C["trial_days"]; RD = C["refund_days"]
 LIVE = "YOUR" not in C["buy_url"]
-mail = f'<a data-discord href="{DL}" rel="noopener">our Discord server</a>'
+EM = C["support_email"]
+em = f'<a href="mailto:{EM}">{EM}</a>'
+mail = f'<a data-discord href="{DL}" rel="noopener">our Discord server</a> or by email at {em}'
 def li(*a): return "<ul>" + "".join(f"<li>{x}</li>" for x in a) + "</ul>"
 P = lambda *a: "".join(f"<p>{x}</p>" for x in a)
 
@@ -44,7 +46,7 @@ def page(path, title, desc, body, nav=""):
 <main id="main">{body}</main>
 <footer class="foot"><div class="fcols"><div style="max-width:360px;display:flex;flex-direction:column;gap:16px"><span class="logo">{LOGO}<span><b>zenvy</b><small>studio</small></span></span>
 <p class="sub2" style="font-size:13px;line-height:1.6">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p>
-<a class="btn sm nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord</a></div>
+<a class="btn sm nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord</a><p class="sub2" style="font-size:14px">Email: <a href="mailto:{EM}">{EM}</a></p></div>
 <div style="display:flex;gap:clamp(32px,6vw,96px);flex-wrap:wrap"><div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/help/">Support</a></div>
 <div class="fcol"><b>Legal</b><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/refund-policy/">Refund policy</a><a href="/license/">Licence agreement</a></div></div></div>
 <div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div><div class="word fade" aria-hidden="true">zenvy</div></footer></div>
@@ -123,7 +125,7 @@ pages["terms"] = prose("Terms of service", "The rules for using this website and
 ("6. Licence", P("Use of our products is governed by the <a href='/license/'>licence agreement</a>.")),
 ("7. Refunds", P("Refunds are available for paid plugins only, as set out in the <a href='/refund-policy/'>refund policy</a>. Paid assets, presets, MOGRTs, project files and free products are not refundable.")),
 ("8. Acceptable use", li("Don&rsquo;t share, resell or publish licence keys or product files.", "Don&rsquo;t reverse engineer, or bypass licence checks or the free trial.", "Don&rsquo;t use the site in a way that harms it or other users.")),
-("9. Support", P("Support is provided through our Discord server on a best-effort basis. Be kind to the community.")),
+("9. Support", P("Support is provided through our Discord server or by email at "+em+", on a best-effort basis. Be kind to the community.")),
 ("10. Updates and availability", P("We may update products and this site. We aim to keep paid products working with current Premiere Pro releases but can&rsquo;t promise compatibility with every future Adobe version.")),
 ("11. Warranty and liability", P("Products are provided &ldquo;as is&rdquo;. Back up your projects before using any tool on them. To the extent the law allows, our total liability for any claim is limited to the amount you paid for the product, and we are not liable for lost projects, data, or income.")),
 ("12. Governing law", P("These terms are governed by the laws of India, subject to any consumer rights that cannot be waived where you live.")),
@@ -165,7 +167,7 @@ pages["license"] = prose("Licence agreement", "What you can and can&rsquo;t do w
 
 pages["help"] = page("help", "Support", "Get help with Zenvy Studio products on our Discord server.", f"""
 <section class="sec first"><span class="label"><i style="background:#31FCEB"></i>Support</span><div class="shead"><h2 class="h2">We&rsquo;re a message away.</h2></div>
-<div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord server</a></div></div>
+<div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord server</a></div><p class="sub2" style="font-size:16px">Prefer email? Write to <a href="mailto:{EM}">{EM}</a>.</p></div>
 <div class="b">{faq(FAQ + [("How do I install a plugin?", "Download the .ccx file and double-click it. Adobe Creative Cloud installs it, then open it in Premiere Pro from Window, Extensions."), ("My download link expired", "Links expire for security. Open your customer portal from the order email to get a fresh link, or ask on Discord."), ("How do I move my key to a new computer?", "A key works on 2 computers. Deactivate one from the plugin panel, then activate the new one.")])}</div></div></section>""", "help")
 
 pages["thanks"] = page("thanks", "Thank you", "Thanks for your purchase. Here is how to activate your licence key.", f"""

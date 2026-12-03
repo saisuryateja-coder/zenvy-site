@@ -9,5 +9,6 @@
   "version": "0.4.9",
   "ccx_note": "Windows and macOS",
   "discord_url": "YOUR_DISCORD_INVITE_LINK",
-  "trial_days": 7
+  "trial_days": 7,
+  "support_email": "hellozenvystudios@gmail.com"
 }
