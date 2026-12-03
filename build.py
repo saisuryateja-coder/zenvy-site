@@ -44,7 +44,7 @@ def page(path, title, desc, body, nav=""):
 <main id="main">{body}</main>
 <footer class="foot"><div class="fcols"><div style="max-width:360px;display:flex;flex-direction:column;gap:16px"><span class="logo">{LOGO}<span><b>zenvy</b><small>studio</small></span></span>
 <p class="sub2" style="font-size:13px;line-height:1.6">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p>
-<a class="btn sm" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord</a></div>
+<a class="btn sm nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord</a></div>
 <div style="display:flex;gap:clamp(32px,6vw,96px);flex-wrap:wrap"><div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/help/">Support</a></div>
 <div class="fcol"><b>Legal</b><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/refund-policy/">Refund policy</a><a href="/license/">Licence agreement</a></div></div></div>
 <div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div><div class="word fade" aria-hidden="true">zenvy</div></footer></div>
@@ -104,7 +104,7 @@ def product_page(p):
 <div class="pgrid"><div class="media"><div class="fw" style="width:100%">{panel()}<span class="chipfloat" style="left:0;top:0;--r:-4deg;transform:rotate(-4deg)">Folder → Bin</span><span class="chipfloat" style="right:0;bottom:0;--r:4deg;transform:rotate(4deg);background:#fff">Bin → Folder</span></div></div>
 <div class="buy"><div class="row"><span class="pill">{E(p["type"])}</span></div><h1>{E(p["name"])}</h1><p class="sub2" style="font-size:18px">{E(p["desc"])}</p>
 <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" data-price="{p["id"]}">&nbsp;</span><span class="sub2" style="font-weight:500">one-time payment</span></div>
-<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-direction:column;gap:12px" data-product="{p["id"]}">{buybtn}</div><a class="btn ghost" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Ask a question on Discord</a></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-direction:column;gap:12px" data-product="{p["id"]}">{buybtn}</div></div>
 <div class="note">{"".join(f"<span>{E(n)}</span>" for n in notes)}</div></div></div>
 <section class="sec"><span class="label rv"><i style="background:#FFD829"></i>Watch it work</span><div class="vid rv"><video controls preload="metadata" poster="{p['poster']}" playsinline><source src="{p['video']}" type="video/mp4"></video></div></section>
 <section class="sec"><span class="label rv"><i style="background:#A9F900"></i>What you get</span><div class="feats">{feats}</div></section>
@@ -165,7 +165,7 @@ pages["license"] = prose("Licence agreement", "What you can and can&rsquo;t do w
 
 pages["help"] = page("help", "Support", "Get help with Zenvy Studio products on our Discord server.", f"""
 <section class="sec first"><span class="label"><i style="background:#31FCEB"></i>Support</span><div class="shead"><h2 class="h2">We&rsquo;re a message away.</h2></div>
-<div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord server</a></div></div>
+<div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord server</a></div></div>
 <div class="b">{faq(FAQ + [("How do I install a plugin?", "Download the .ccx file and double-click it. Adobe Creative Cloud installs it, then open it in Premiere Pro from Window, Extensions."), ("My download link expired", "Links expire for security. Open your customer portal from the order email to get a fresh link, or ask on Discord."), ("How do I move my key to a new computer?", "A key works on 2 computers. Deactivate one from the plugin panel, then activate the new one.")])}</div></div></section>""", "help")
 
 pages["thanks"] = page("thanks", "Thank you", "Thanks for your purchase. Here is how to activate your licence key.", f"""
@@ -173,7 +173,7 @@ pages["thanks"] = page("thanks", "Thank you", "Thanks for your purchase. Here is
 <div class="steps" style="margin-top:32px"><div class="step"><em style="background:linear-gradient(90deg,#A9F900,#CFFF69)">STEP 01</em><h3>Find your licence key</h3><p>Your licence key is in the email from our payment partner. It is also on the payment confirmation page.</p></div>
 <div class="step"><em style="background:#FFD829">STEP 02</em><h3>Open BinSync and paste it</h3><p>In Premiere Pro open Window, Extensions, BinSync. Paste the key on the activation screen and press Activate.</p></div>
 <div class="step"><em style="background:#31FCEB">STEP 03</em><h3>Need a hand?</h3><p>One key works on 2 computers. Ask any question in our Discord server.</p></div></div>
-<div class="row" style="margin-top:36px"><a class="btn" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord server</a><a class="btn ghost" href="/store/">Back to the store</a></div></section>""")
+<div class="row" style="margin-top:36px"><a class="btn nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord server</a><a class="btn ghost" href="/store/">Back to the store</a></div></section>""")
 
 pages["404"] = page("404", "Page not found", "That page doesn&rsquo;t exist.", f"""
 <section class="hero"><h1>Nothing on this <span class="glow">frame.</span></h1><p class="sub">The page you wanted isn&rsquo;t here. It may have moved.</p><div class="row" style="margin-top:40px"><a class="btn" href="/">Back home<span class="dot">{ico('back',16)}</span></a></div></section>""")
