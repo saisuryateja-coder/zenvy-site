@@ -10,7 +10,7 @@ CSS = open(f"{R}/site.css").read()
 DL = C["discord_url"] if "YOUR" not in C["discord_url"] else "#"
 TD = C["trial_days"]; RD = C["refund_days"]
 LIVE = "YOUR" not in C["buy_url"]
-mail = f'<a href="{DL}" rel="noopener">our Discord server</a>'
+mail = f'<a data-discord href="{DL}" rel="noopener">our Discord server</a>'
 def li(*a): return "<ul>" + "".join(f"<li>{x}</li>" for x in a) + "</ul>"
 P = lambda *a: "".join(f"<p>{x}</p>" for x in a)
 
@@ -20,24 +20,8 @@ def ico(n, s=18):
     return f'<svg aria-hidden="true" width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">{d}</svg>'
 LOGO = '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zvg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A9F900"/><stop offset="1" stop-color="#CFFF69"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#zvg)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="12.5" r="2.4" fill="#F55C36"/></svg>'
 
-JS = r"""
-document.documentElement.classList.add('js');
-(function(){
-var d=document,$=function(s){return d.querySelector(s)},$$=function(s){return [].slice.call(d.querySelectorAll(s))};
-var nav=$('#nav');addEventListener('scroll',function(){nav.classList.toggle('scrolled',scrollY>24)},{passive:true});
-var dr=$('#drawer');$('#burger').addEventListener('click',function(){dr.classList.add('show')});
-dr.addEventListener('click',function(e){if(e.target===dr||e.target.tagName==='A')dr.classList.remove('show')});
-d.addEventListener('keydown',function(e){if(e.key==='Escape')dr.classList.remove('show')});
-var rv=$$('.rv');if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.1,rootMargin:'0px 0px -30px 0px'});rv.forEach(function(e){io.observe(e)})}else rv.forEach(function(e){e.classList.add('in')});
-var cnt=$('#pcnt'),act=$('#pact');
-if(cnt&&act&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var names=[['interview_b03.mov','Footage'],['whoosh_12.wav','SFX'],['lofi_loop.mp3','Music'],['broll_street.mp4','Footage'],['riser_04.wav','SFX'],['outro_theme.mp3','Music']],i=0,n=248;
-setInterval(function(){var x=names[i++%names.length];n++;cnt.textContent=n;cnt.classList.add('pulse');setTimeout(function(){cnt.classList.remove('pulse')},400);[].forEach.call(act.children,function(r){r.classList.add('old')});var e=d.createElement('div');e.className='arow';e.textContent='+ '+x[0]+' → '+x[1];act.insertBefore(e,act.firstChild);while(act.children.length>3)act.removeChild(act.lastChild)},2200)}
-var els=$$('[data-price]');if(!els.length)return;
-function show(p){els.forEach(function(e){e.textContent=p})}
-fetch('/api/price',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.price)throw 0;show(j.price)}).catch(function(){
-fetch('/cdn-cgi/trace',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/loc=([A-Z]{2})/);show(m&&m[1]==='IN'?'__INR__':'__USD__')}).catch(function(){show('__USD__')})})
-})();
-""".replace("__INR__", C["price_inr"]).replace("__USD__", C["price_usd"])
+FB = json.dumps({p["id"]: [p["usd"], p["inr"]] for p in PR})
+JS = "document.documentElement.classList.add('js');window.ZV_FALLBACK=" + FB + ";"
 
 def page(path, title, desc, body, nav=""):
     canon = URL + ("/" if path in ("", "404") else f"/{path}/")
@@ -60,12 +44,12 @@ def page(path, title, desc, body, nav=""):
 <main id="main">{body}</main>
 <footer class="foot"><div class="fcols"><div style="max-width:360px;display:flex;flex-direction:column;gap:16px"><span class="logo">{LOGO}<span><b>zenvy</b><small>studio</small></span></span>
 <p class="sub2" style="font-size:13px;line-height:1.6">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p>
-<a class="btn sm" href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord</a></div>
+<a class="btn sm" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord</a></div>
 <div style="display:flex;gap:clamp(32px,6vw,96px);flex-wrap:wrap"><div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/help/">Support</a></div>
 <div class="fcol"><b>Legal</b><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/refund-policy/">Refund policy</a><a href="/license/">Licence agreement</a></div></div></div>
 <div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div><div class="word fade" aria-hidden="true">zenvy</div></footer></div>
 <div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
-<script>{JS}</script></body></html>"""
+<script>{JS}</script><script src="/app.js" defer></script></body></html>"""
 
 def prose(title, sub, sections, key):
     s = "".join(f"<h2>{h}</h2>{b}" for h, b in sections)
@@ -75,7 +59,7 @@ def panel():
     return '<div class="panel" aria-label="BinSync panel preview"><div class="top"><span><span style="font-weight:300">Bin</span><b>Sync</b></span><span class="st"><i></i>Synced</span></div><div class="cnt"><b id="pcnt">248</b><span>files in sync</span></div><div class="fr"><span>Footage</span><span>/Project/Footage · 186</span></div><div class="fr"><span>SFX</span><span>/Project/SFX · 41</span></div><div class="fr"><span>Music</span><span>/Project/Music · 21</span></div><div class="act" id="pact"><div class="arow old">interview_b02.mov → Footage</div></div></div>'
 
 def card(p, i=0):
-    return f'<a class="pcard rv" style="--d:{i*80}ms" href="/{p["id"]}/"><div class="cover"><img src="{p["poster"]}" alt="" loading="lazy"><span class="tag">{E(p["type"])}</span></div><div class="pb"><h3>{E(p["name"])}</h3><p>{E(p["tagline"])}</p><div class="pf"><span class="price" data-price>&nbsp;</span><span class="go">View<span>{ico("arr",15)}</span></span></div></div></a>'
+    return f'<a class="pcard rv" style="--d:{i*80}ms" href="/{p["id"]}/"><div class="cover"><img src="{p["poster"]}" alt="" loading="lazy"><span class="tag">{E(p["type"])}</span></div><div class="pb"><h3>{E(p["name"])}</h3><p>{E(p["tagline"])}</p><div class="pf"><span class="price" data-price="{p["id"]}">&nbsp;</span><span class="go">View<span>{ico("arr",15)}</span></span></div></div></a>'
 SOON = '<div class="pcard soon-card rv" style="--d:80ms"><div class="cover soon"><span class="tag">Coming soon</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>'
 
 FAQ = [("What happens after the 7-day trial?", "The plugin pauses after 7 days. Buy it and you keep using it with a licence key. Nothing is deleted from your projects."),
@@ -95,7 +79,7 @@ pages[""] = page("", "Zenvy Studio · Tools for Premiere Pro and After Effects e
 <p class="sub">Plugins, presets, MOGRTs and project files built by an editor, so your hours go into the edit, not the setup.</p>
 <div class="row" style="margin-top:40px"><a class="btn" href="/store/">Browse the store<span class="dot">{ico('arr',16)}</span></a><a class="btn ghost" href="#how">How it works</a></div>
 <div class="tags"><span><i style="background:#FFD829"></i>Premiere Pro</span><span><i style="background:#31FCEB"></i>After Effects</span><span><i style="background:#FB8626"></i>One-time payment</span></div></section>
-<section class="sec"><span class="label rv"><i style="background:#FFD829"></i>Latest in the store</span><div class="shead rv"><h2 class="h2">Fresh from the studio.</h2><a class="pillbtn" href="/store/">See everything {ico('arr',14)}</a></div><div class="grid">{card(b)}{SOON}</div></section>
+<section class="sec"><span class="label rv"><i style="background:#FFD829"></i>Latest in the store</span><div class="shead rv"><h2 class="h2">Fresh from the studio.</h2><a class="pillbtn" href="/store/">See everything {ico('arr',14)}</a></div><div class="grid" data-grid="latest">{card(b)}{SOON}</div></section>
 <section class="sec"><div class="how peach"><div class="rv" style="flex:1 1 360px;display:flex;flex-direction:column;gap:20px"><span class="label" style="border-color:#000"><i style="background:#000"></i>Featured plugin</span><h2 class="h2">BinSync</h2><p style="font-size:18px;line-height:1.5;color:rgba(0,0,0,.7);max-width:460px">{E(b["desc"])}</p><div class="row"><a class="btn" style="background:#000;color:#fff" href="/binsync/">See BinSync<span class="dot" style="background:#fff">{ico('arr',16)}</span></a></div></div>
 <div class="rv fw" style="flex:1 1 380px">{panel()}<span class="chipfloat" style="left:2%;top:0;--r:-4deg;transform:rotate(-4deg)">Folder → Bin</span><span class="chipfloat" style="right:2%;bottom:0;--r:4deg;transform:rotate(4deg);background:#fff">Bin → Folder</span></div></div></section>
 <section class="bignum"><span class="n fade rv">{TD} days</span><span class="bar"></span><p class="rv" style="--d:120ms">Free trial on every plugin. Pay only once it earns a place in your workflow.</p></section>
@@ -107,7 +91,7 @@ pages[""] = page("", "Zenvy Studio · Tools for Premiere Pro and After Effects e
 
 # ---------- STORE
 pages["store"] = page("store", "Store", "Premiere Pro and After Effects plugins, presets, MOGRTs and project files.", f"""
-<section class="sec first"><span class="label"><i style="background:#FFD829"></i>The store</span><div class="shead"><h2 class="h2">Everything for the cut.</h2></div><div class="grid">{card(b)}{SOON}</div></section>""", "store")
+<section class="sec first"><span class="label"><i style="background:#FFD829"></i>The store</span><div class="shead"><h2 class="h2">Everything for the cut.</h2></div><div class="grid" data-grid="all">{card(b)}{SOON}</div></section>""", "store")
 
 # ---------- PRODUCT
 def product_page(p):
@@ -119,8 +103,8 @@ def product_page(p):
 <a class="pillbtn back" href="/store/">{ico('back',14)}Back to the store</a>
 <div class="pgrid"><div class="media"><div class="fw" style="width:100%">{panel()}<span class="chipfloat" style="left:0;top:0;--r:-4deg;transform:rotate(-4deg)">Folder → Bin</span><span class="chipfloat" style="right:0;bottom:0;--r:4deg;transform:rotate(4deg);background:#fff">Bin → Folder</span></div></div>
 <div class="buy"><div class="row"><span class="pill">{E(p["type"])}</span></div><h1>{E(p["name"])}</h1><p class="sub2" style="font-size:18px">{E(p["desc"])}</p>
-<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" data-price>&nbsp;</span><span class="sub2" style="font-weight:500">one-time payment</span></div>
-<div style="display:flex;flex-direction:column;gap:12px">{buybtn}<a class="btn ghost" href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Ask a question on Discord</a></div>
+<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big" data-price="{p["id"]}">&nbsp;</span><span class="sub2" style="font-weight:500">one-time payment</span></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-direction:column;gap:12px" data-product="{p["id"]}">{buybtn}</div><a class="btn ghost" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Ask a question on Discord</a></div>
 <div class="note">{"".join(f"<span>{E(n)}</span>" for n in notes)}</div></div></div>
 <section class="sec"><span class="label rv"><i style="background:#FFD829"></i>Watch it work</span><div class="vid rv"><video controls preload="metadata" poster="{p['poster']}" playsinline><source src="{p['video']}" type="video/mp4"></video></div></section>
 <section class="sec"><span class="label rv"><i style="background:#A9F900"></i>What you get</span><div class="feats">{feats}</div></section>
@@ -181,11 +165,14 @@ pages["license"] = prose("Licence agreement", "What you can and can&rsquo;t do w
 
 pages["help"] = page("help", "Support", "Get help with Zenvy Studio products on our Discord server.", f"""
 <section class="sec first"><span class="label"><i style="background:#31FCEB"></i>Support</span><div class="shead"><h2 class="h2">We&rsquo;re a message away.</h2></div>
-<div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn" href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord server</a></div></div>
+<div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord server</a></div></div>
 <div class="b">{faq(FAQ + [("How do I install a plugin?", "Download the .ccx file and double-click it. Adobe Creative Cloud installs it, then open it in Premiere Pro from Window, Extensions."), ("My download link expired", "Links expire for security. Open your customer portal from the order email to get a fresh link, or ask on Discord."), ("How do I move my key to a new computer?", "A key works on 2 computers. Deactivate one from the plugin panel, then activate the new one.")])}</div></div></section>""", "help")
 
 pages["404"] = page("404", "Page not found", "That page doesn&rsquo;t exist.", f"""
 <section class="hero"><h1>Nothing on this <span class="glow">frame.</span></h1><p class="sub">The page you wanted isn&rsquo;t here. It may have moved.</p><div class="row" style="margin-top:40px"><a class="btn" href="/">Back home<span class="dot">{ico('back',16)}</span></a></div></section>""")
+
+pages["p"] = page("p", "Product", "Zenvy Studio product.", '<div id="pp"><section class="sec first"><div class="empty"><b>Loading</b></div></section></div>', "store")
+ADMIN = open(f"{R}/admin.html").read()
 
 # ---------- WRITE
 os.makedirs(D, exist_ok=True)
@@ -195,6 +182,7 @@ for f in os.listdir(D):
     shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 os.makedirs(f"{D}/fonts")
 for k, v in pages.items():
+    if k == "p": v = v.replace("<head>", '<head><meta name="robots" content="noindex">') if False else v
     if k == "404": open(f"{D}/404.html", "w").write(v); continue
     d = f"{D}/{k}" if k else D
     os.makedirs(d, exist_ok=True); open(f"{d}/index.html", "w").write(v)
@@ -202,7 +190,7 @@ FS = "node_modules/@fontsource/hanken-grotesk/files"
 for x in [400, 500, 600, 700, 800]:
     n = f"hanken-grotesk-latin-{x}-normal.woff2"; shutil.copy(f"{R}/{FS}/{n}", f"{D}/fonts/{n}")
 open(f"{D}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g"><stop offset="0" stop-color="#A9F900"/><stop offset="1" stop-color="#CFFF69"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#g)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-open(f"{D}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
+open(f"{D}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /dl/\nSitemap: {URL}/sitemap.xml\n")
 urls = ["", "store", "binsync", "terms", "privacy", "refund-policy", "license", "help"]
 open(f"{D}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{URL}/{u}{'/' if u else ''}</loc></url>" for u in urls) + "</urlset>")
 open(f"{D}/_headers", "w").write("""/*
@@ -214,7 +202,13 @@ open(f"{D}/_headers", "w").write("""/*
   Cache-Control: public, max-age=31536000, immutable
 /api/*
   Cache-Control: no-store
+/admin/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
 """)
-shutil.copy(f"{R}/_worker.js", f"{D}/_worker.js")
+shutil.copy(f"{R}/app.js", f"{D}/app.js")
+os.makedirs(f"{D}/admin", exist_ok=True)
+open(f"{D}/admin/index.html", "w").write(ADMIN.replace("__CSS__", CSS))
+shutil.copy(f"{R}/admin.js", f"{D}/admin/admin.js")
 print("built", len(pages), "pages")
 if warn: print("PLACEHOLDERS to fill in config.json:", ", ".join(warn))

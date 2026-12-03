@@ -1,0 +1,145 @@
+import { json, ensureSchema, isIndia, publicProduct, adminProduct, priceText, adminEmail, emailOk, slugify, randHex, DAY } from "../_lib.js";
+
+const TYPES = ["Plugin", "Presets", "MOGRT", "Project file"];
+const MAX_UPLOAD = 95 * 1024 * 1024; // Cloudflare request body limit is 100 MB
+const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
+
+export async function onRequest({ request, env, params }) {
+  const route = [].concat(params.route || []);
+  const method = request.method;
+  try {
+    if (!env.DB || !env.BUCKET) return json({ error: "Storage is not connected yet. See the deploy guide, step 'Connect storage'." }, 503);
+    await ensureSchema(env);
+    const india = isIndia(request);
+    const [a, b, c] = route;
+
+    // ---------- public ----------
+    if (a === "price" && method === "GET") {
+      const r = await env.DB.prepare("SELECT * FROM products WHERE status='live' ORDER BY sort LIMIT 1").first();
+      return json({ price: r ? priceText(r, india) : "" });
+    }
+    if (a === "settings" && method === "GET") {
+      const r = await env.DB.prepare("SELECT v FROM settings WHERE k='discord'").first();
+      return json({ discord: r ? r.v : "" });
+    }
+    if (a === "products" && !b && method === "GET") {
+      const { results } = await env.DB.prepare("SELECT * FROM products WHERE status='live' ORDER BY sort, created").all();
+      return json({ products: results.map((r) => publicProduct(r, india)) });
+    }
+    if (a === "products" && b && method === "GET") {
+      const r = await env.DB.prepare("SELECT * FROM products WHERE id=? AND status='live'").bind(b).first();
+      return r ? json({ product: publicProduct(r, india) }) : json({ error: "Not found" }, 404);
+    }
+    if (a === "trial" && !b && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const email = clip(body.email, 254).trim().toLowerCase();
+      if (!emailOk(email)) return json({ error: "Enter a valid email address." }, 400);
+      const p = await env.DB.prepare("SELECT * FROM products WHERE id=? AND status='live' AND type='Plugin' AND free=0").bind(clip(body.product, 60)).first();
+      if (!p) return json({ error: "That product has no free trial." }, 404);
+      const files = JSON.parse(p.files || "[]");
+      if (!files.length) return json({ error: "The trial download is not ready yet. Please check back soon." }, 409);
+      let t = await env.DB.prepare("SELECT * FROM trials WHERE email=? AND product=?").bind(email, p.id).first();
+      if (!t) {
+        const now = Date.now();
+        t = { token: randHex(24), email, product: p.id, started: now, ends: now + 7 * DAY };
+        await env.DB.prepare("INSERT INTO trials (token,email,product,started,ends) VALUES (?,?,?,?,?)").bind(t.token, t.email, t.product, t.started, t.ends).run();
+      }
+      return json({ token: t.token, ends: t.ends, active: t.ends > Date.now(), files: files.map((f, i) => ({ name: f.name, url: `/dl/${p.id}/${i}?t=${t.token}` })) });
+    }
+    if (a === "trial" && b === "status" && method === "GET") {
+      const tok = new URL(request.url).searchParams.get("token") || "";
+      const t = tok ? await env.DB.prepare("SELECT * FROM trials WHERE token=?").bind(tok).first() : null;
+      if (!t) return json({ active: false, found: false });
+      return json({ found: true, product: t.product, ends: t.ends, active: t.ends > Date.now(), daysLeft: Math.max(0, Math.ceil((t.ends - Date.now()) / DAY)) });
+    }
+    if (a === "waitlist" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const email = clip(body.email, 254).trim().toLowerCase();
+      if (!emailOk(email)) return json({ error: "Enter a valid email address." }, 400);
+      const p = await env.DB.prepare("SELECT id FROM products WHERE id=? AND status='live'").bind(clip(body.product, 60)).first();
+      if (!p) return json({ error: "Not found" }, 404);
+      await env.DB.prepare("INSERT OR IGNORE INTO waitlist (email,product,at) VALUES (?,?,?)").bind(email, p.id, Date.now()).run();
+      return json({ ok: true });
+    }
+
+    // ---------- admin (Cloudflare Access + email allow-list) ----------
+    if (a === "admin") {
+      const me = await adminEmail(request, env);
+      if (!me) return json({ error: "Not allowed" }, 403);
+      if (b === "whoami") return json({ email: me });
+      if (b === "products" && !c && method === "GET") {
+        const { results } = await env.DB.prepare("SELECT * FROM products ORDER BY sort, created").all();
+        return json({ products: results.map(adminProduct) });
+      }
+      if (b === "products" && c && method === "PUT") {
+        const d = await request.json().catch(() => null);
+        if (!d) return json({ error: "Bad request" }, 400);
+        const name = clip(d.name, 80).trim();
+        if (!name) return json({ error: "Give the product a name." }, 400);
+        const type = TYPES.includes(d.type) ? d.type : "Presets";
+        const free = d.free ? 1 : 0, usd = Number(d.usd) || 0, inr = Number(d.inr) || 0;
+        if (!free && !(usd > 0 && inr > 0)) return json({ error: "Enter both prices, USD and INR." }, 400);
+        const buyUrl = clip(d.buyUrl, 500).trim();
+        if (buyUrl && !/^https:\/\//.test(buyUrl)) return json({ error: "The checkout link must start with https://" }, 400);
+        const status = d.status === "live" ? "live" : "draft";
+        const features = (Array.isArray(d.features) ? d.features : []).map((x) => clip(x, 120).trim()).filter(Boolean).slice(0, 12);
+        const okKey = (k, pre) => (typeof k === "string" && k.startsWith(pre) ? k : "");
+        const files = (Array.isArray(d.files) ? d.files : []).filter((f) => f && okKey(f.key, "files/")).slice(0, 10).map((f) => ({ key: f.key, name: clip(f.name, 120), size: Number(f.size) || 0 }));
+        let id = clip(c, 60);
+        const existing = await env.DB.prepare("SELECT * FROM products WHERE id=?").bind(id).first();
+        if (!existing) {
+          id = slugify(name) || "p" + Date.now();
+          let base = id, n = 2;
+          while (await env.DB.prepare("SELECT 1 FROM products WHERE id=?").bind(id).first()) id = base + "-" + n++;
+        }
+        const sort = existing ? existing.sort : ((await env.DB.prepare("SELECT MAX(sort) AS m FROM products").first()).m || 0) + 1;
+        await env.DB.prepare(
+          "INSERT INTO products (id,name,type,tagline,descr,features,compat,licence,free,usd,inr,status,cover,video,files,buy_url,sort,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) " +
+          "ON CONFLICT(id) DO UPDATE SET name=excluded.name,type=excluded.type,tagline=excluded.tagline,descr=excluded.descr,features=excluded.features,compat=excluded.compat,licence=excluded.licence,free=excluded.free,usd=excluded.usd,inr=excluded.inr,status=excluded.status,cover=excluded.cover,video=excluded.video,files=excluded.files,buy_url=excluded.buy_url"
+        ).bind(id, name, type, clip(d.tagline, 160), clip(d.desc, 2000), JSON.stringify(features), clip(d.compat, 120), clip(d.licence, 120), free, usd, inr, status,
+          okKey(d.cover, "pub/"), okKey(d.video, "pub/"), JSON.stringify(files), buyUrl, sort, existing ? existing.created : Date.now()).run();
+        return json({ ok: true, id });
+      }
+      if (b === "products" && c && method === "DELETE") {
+        await env.DB.prepare("DELETE FROM products WHERE id=?").bind(c).run();
+        return json({ ok: true });
+      }
+      if (b === "status" && c && method === "POST") {
+        const d = await request.json().catch(() => ({}));
+        await env.DB.prepare("UPDATE products SET status=? WHERE id=?").bind(d.status === "live" ? "live" : "draft", c).run();
+        return json({ ok: true });
+      }
+      if (b === "leads" && method === "GET") {
+        const t = await env.DB.prepare("SELECT email,product,started,ends FROM trials ORDER BY started DESC LIMIT 500").all();
+        const w = await env.DB.prepare("SELECT email,product,at FROM waitlist ORDER BY at DESC LIMIT 500").all();
+        return json({ trials: t.results, waitlist: w.results });
+      }
+      if (b === "settings" && method === "PUT") {
+        const d = await request.json().catch(() => ({}));
+        const v = clip(d.discord, 300).trim();
+        if (v && !/^https:\/\//.test(v)) return json({ error: "The link must start with https://" }, 400);
+        await env.DB.prepare("INSERT INTO settings (k,v) VALUES ('discord',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(v).run();
+        return json({ ok: true });
+      }
+      if (b === "upload" && method === "POST") {
+        const u = new URL(request.url);
+        const kind = u.searchParams.get("kind");
+        const name = clip(u.searchParams.get("name") || "file", 120).replace(/[^\w.\- ]/g, "_");
+        const type = request.headers.get("content-type") || "application/octet-stream";
+        const len = Number(request.headers.get("content-length") || 0);
+        if (!["cover", "video", "file"].includes(kind)) return json({ error: "Bad kind" }, 400);
+        if (len > MAX_UPLOAD) return json({ error: "That file is over 95 MB. Compress it or split it." }, 413);
+        if (kind === "cover" && !type.startsWith("image/")) return json({ error: "The cover must be an image." }, 400);
+        if (kind === "video" && !type.startsWith("video/")) return json({ error: "The preview must be a video." }, 400);
+        const ext = (name.match(/\.[A-Za-z0-9]{1,8}$/) || [""])[0];
+        const key = (kind === "file" ? "files/" : "pub/") + randHex(12) + ext;
+        await env.BUCKET.put(key, request.body, { httpMetadata: { contentType: kind === "file" ? "application/octet-stream" : type } });
+        return json({ key, name, size: len });
+      }
+      return json({ error: "Not found" }, 404);
+    }
+    return json({ error: "Not found" }, 404);
+  } catch (e) {
+    return json({ error: "Something went wrong. Please try again." }, 500);
+  }
+}

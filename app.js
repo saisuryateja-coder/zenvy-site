@@ -1,0 +1,209 @@
+/* Zenvy Studio storefront script (no dependencies). */
+(function () {
+  "use strict";
+  var d = document, $ = function (s, e) { return (e || d).querySelector(s); }, $$ = function (s, e) { return [].slice.call((e || d).querySelectorAll(s)); };
+  var FALLBACK = window.ZV_FALLBACK || {};
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safe(u) { return typeof u === "string" && (u.indexOf("/") === 0 && u.indexOf("//") !== 0 || u.indexOf("https://") === 0) ? u : ""; }
+  var ARR = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+  var ARR15 = ARR.replace(/16/g, "15");
+  var PLUS = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+  var DLI = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
+  var CHECK = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
+
+  /* ---- nav, drawer, reveal ---- */
+  var nav = $("#nav"); if (nav) addEventListener("scroll", function () { nav.classList.toggle("scrolled", scrollY > 24); }, { passive: true });
+  var dr = $("#drawer"), bg = $("#burger");
+  if (dr && bg) {
+    bg.addEventListener("click", function () { dr.classList.add("show"); });
+    dr.addEventListener("click", function (e) { if (e.target === dr || e.target.tagName === "A") dr.classList.remove("show"); });
+  }
+  d.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (dr) dr.classList.remove("show"); closeModal(); } });
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }); }, { threshold: .1, rootMargin: "0px 0px -30px 0px" }) : null;
+  function reveal() { $$(".rv:not(.in)").forEach(function (e) { if (io) io.observe(e); else e.classList.add("in"); }); }
+
+  /* ---- panel animation ---- */
+  var cnt = $("#pcnt"), act = $("#pact");
+  if (cnt && act && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    var names = [["interview_b03.mov", "Footage"], ["whoosh_12.wav", "SFX"], ["lofi_loop.mp3", "Music"], ["broll_street.mp4", "Footage"], ["riser_04.wav", "SFX"], ["outro_theme.mp3", "Music"]], i = 0, n = 248;
+    setInterval(function () {
+      var x = names[i++ % names.length]; n++; cnt.textContent = n; cnt.classList.add("pulse"); setTimeout(function () { cnt.classList.remove("pulse"); }, 400);
+      [].forEach.call(act.children, function (r) { r.classList.add("old"); });
+      var e = d.createElement("div"); e.className = "arow"; e.textContent = "+ " + x[0] + " → " + x[1]; act.insertBefore(e, act.firstChild);
+      while (act.children.length > 3) act.removeChild(act.lastChild);
+    }, 2200);
+  }
+
+  /* ---- toast + modal ---- */
+  function toast(msg, bad) {
+    var r = $("#toasts"); if (!r) { r = d.createElement("div"); r.id = "toasts"; r.setAttribute("aria-live", "polite"); d.body.appendChild(r); }
+    var el = d.createElement("div"); el.className = "toast" + (bad ? " bad" : ""); el.textContent = msg; r.appendChild(el);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("show"); }); });
+    setTimeout(function () { el.classList.remove("show"); setTimeout(function () { el.remove(); }, 400); }, 3600);
+  }
+  var lastFocus = null;
+  function openModal(inner, label) {
+    lastFocus = d.activeElement;
+    var root = $("#modalRoot"); if (!root) { root = d.createElement("div"); root.id = "modalRoot"; d.body.appendChild(root); }
+    root.innerHTML = '<div class="ov" data-close="1"><div class="md" role="dialog" aria-modal="true" aria-label="' + esc(label) + '"><button class="mx" type="button" data-close="1" aria-label="Close">✕</button><div class="mb" id="mbody">' + inner + "</div></div></div>";
+    d.body.style.overflow = "hidden";
+    requestAnimationFrame(function () { var o = $(".ov"); if (o) o.classList.add("show"); var f = $(".md input[type=email]"); if (f) setTimeout(function () { f.focus(); }, 250); });
+  }
+  function closeModal() {
+    var o = $(".ov"); if (!o) return; o.classList.remove("show");
+    setTimeout(function () { var r = $("#modalRoot"); if (r) r.innerHTML = ""; d.body.style.overflow = ""; if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} }, 250);
+  }
+  function setModal(inner) { var m = $("#mbody"); if (m) m.innerHTML = inner; }
+  d.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-close]"); if (t && (t.classList.contains("mx") || e.target === t)) closeModal();
+    var a = e.target.closest("[data-act]"); if (!a) return;
+    var p = byId(a.getAttribute("data-id"));
+    var act2 = a.getAttribute("data-act");
+    if (act2 === "trial" && p) trialModal(p);
+    else if (act2 === "waitlist" && p) waitModal(p);
+    else if (act2 === "files" && p) filesModal(p);
+    else if (act2 === "close") closeModal();
+  });
+
+  /* ---- data ---- */
+  var S = { products: null, api: false, discord: "" };
+  function byId(id) { return (S.products || []).filter(function (p) { return p.id === id; })[0]; }
+  function href(p) { return p.id === "binsync" ? "/binsync/" : "/p/" + p.id + "/"; }
+  function getJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function post(u, body) { return fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; }); }); }
+  function fmtDate(ts) { try { return new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } }
+
+  function setDiscord(u) {
+    if (!u || u.indexOf("https://") !== 0) return;
+    $$("[data-discord]").forEach(function (a) { a.setAttribute("href", u); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
+  }
+  function fillPrices() {
+    $$("[data-price]").forEach(function (el) {
+      var p = byId(el.getAttribute("data-price")); if (p) el.textContent = p.price;
+    });
+  }
+  function fallbackPrices() {
+    // No server available: pick the price from Cloudflare's country trace.
+    fetch("/cdn-cgi/trace", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/loc=([A-Z]{2})/), india = m && m[1] === "IN";
+      $$("[data-price]").forEach(function (el) { var f = FALLBACK[el.getAttribute("data-price")]; el.textContent = f ? (india ? f[1] : f[0]) : ""; });
+    }).catch(function () { $$("[data-price]").forEach(function (el) { var f = FALLBACK[el.getAttribute("data-price")]; el.textContent = f ? f[0] : ""; }); });
+  }
+
+  /* ---- store grid ---- */
+  var SOON = '<div class="pcard soon-card rv"><div class="cover soon"><span class="tag">Coming soon</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>';
+  function card(p, i) {
+    var cover = safe(p.cover);
+    return '<a class="pcard rv" style="--d:' + (i * 80) + 'ms" href="' + esc(href(p)) + '"><div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '<span class="cv-t">' + esc(p.type) + "</span>") + '<span class="tag">' + esc(p.type) + '</span></div><div class="pb"><h3>' + esc(p.name) + "</h3><p>" + esc(p.tagline) + '</p><div class="pf">' + (p.free ? '<span class="free">Free</span>' : '<span class="price">' + esc(p.price) + "</span>") + '<span class="go">' + (p.free ? "Get it" : "View") + "<span>" + ARR15 + "</span></span></div></div></a>";
+  }
+  function renderGrids() {
+    $$("[data-grid]").forEach(function (g) {
+      var limit = g.getAttribute("data-grid") === "latest" ? 3 : 999, list = S.products.slice(0, limit);
+      g.innerHTML = list.length ? list.map(card).join("") + (list.length < limit ? SOON : "") : '<div class="empty"><b>No products yet</b>Check back soon.</div>';
+    });
+    reveal();
+  }
+
+  /* ---- product actions ---- */
+  function trialInfo(id) { try { return JSON.parse(localStorage.getItem("zv_trial_" + id) || "null"); } catch (e) { return null; } }
+  function actionsHTML(p) {
+    var h = "";
+    if (p.free) {
+      if (p.files.length) h += '<button type="button" class="btn" data-act="files" data-id="' + esc(p.id) + '">Download free<span class="dot">' + DLI + "</span></button>";
+      else h += '<span class="btn off" aria-disabled="true">Download coming soon</span>';
+    } else {
+      var t = p.plugin ? trialInfo(p.id) : null;
+      if (p.plugin) {
+        if (t && t.ends > Date.now()) {
+          var left = Math.ceil((t.ends - Date.now()) / 86400000);
+          h += '<div class="trialbar">Trial active · ' + left + (left === 1 ? " day" : " days") + " left (ends " + esc(fmtDate(t.ends)) + ')</div><button type="button" class="btn" data-act="trial" data-id="' + esc(p.id) + '">Download ' + esc(p.name) + '<span class="dot">' + DLI + "</span></button>";
+        } else if (t) {
+          h += '<div class="trialbar end">Your trial ended on ' + esc(fmtDate(t.ends)) + "</div>";
+        } else if (p.hasFile) {
+          h += '<button type="button" class="btn" data-act="trial" data-id="' + esc(p.id) + '">Start 7-day free trial<span class="dot">' + ARR + "</span></button>";
+        } else h += '<span class="btn off" aria-disabled="true">Free trial opening soon</span>';
+      }
+      if (p.buyable) h += '<a class="btn ' + (p.plugin ? "ghost" : "") + '" href="' + esc(safe(p.buyUrl)) + '" rel="noopener">Buy now · ' + esc(p.price) + (p.plugin ? "" : '<span class="dot">' + ARR + "</span>") + "</a>";
+      else h += '<button type="button" class="btn ghost" data-act="waitlist" data-id="' + esc(p.id) + '">Buy now · ' + esc(p.price) + "</button>";
+    }
+    return h;
+  }
+  function renderActions() {
+    $$("[data-product]").forEach(function (el) { var p = byId(el.getAttribute("data-product")); if (p) el.innerHTML = actionsHTML(p); });
+  }
+  function ok(title, msg, extra) { return '<div class="okc">' + CHECK + "</div><h2>" + title + "</h2><p>" + msg + "</p>" + (extra || ""); }
+  function fileLinks(files) { return files.map(function (f) { return '<a class="dl" href="' + esc(safe(f.url)) + '"><span>' + esc(f.name) + "</span>" + DLI + "</a>"; }).join(""); }
+  function filesModal(p) { openModal("<h2>" + esc(p.name) + "</h2><p>Your download is ready.</p>" + fileLinks(p.files), "Download"); }
+  function emailForm(kind, p, intro, cta, withAgree) {
+    return "<h2>" + esc(kind === "trial" ? "Start your 7-day free trial" : "Checkout opens soon") + "</h2><p>" + intro + '</p><form id="zvform" novalidate style="display:flex;flex-direction:column;gap:14px"><input class="field" type="email" name="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address">' +
+      (withAgree ? '<label class="chk"><input type="checkbox" name="agree"><span>I agree to the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>.</span></label>' : "") +
+      '<div class="err" role="alert"></div><button class="btn" type="submit">' + cta + '<span class="dot">' + ARR + "</span></button></form>";
+  }
+  function trialModal(p) {
+    var t = trialInfo(p.id);
+    if (t && t.ends > Date.now() && t.files) { openModal("<h2>" + esc(p.name) + "</h2><p>Your trial runs until <b>" + esc(fmtDate(t.ends)) + "</b>.</p>" + fileLinks(t.files), "Download"); return; }
+    openModal(emailForm("trial", p, "Enter your email and download " + esc(p.name) + " right away. No card needed. After 7 days the plugin pauses until you buy it.", "Start free trial", true), "Start free trial");
+    wire(function (email, f, err, btn) {
+      if (!f.agree.checked) { err.textContent = "Please tick the box to continue."; return; }
+      btn.disabled = true;
+      post("/api/trial", { product: p.id, email: email }).then(function (r) {
+        try { localStorage.setItem("zv_trial_" + p.id, JSON.stringify({ token: r.token, ends: r.ends, files: r.files })); } catch (e) {}
+        if (!r.active) { setModal(ok("Your trial has ended", "The 7-day trial for this email finished on " + esc(fmtDate(r.ends)) + ".", '<button type="button" class="btn ghost" data-act="close">Close</button>')); renderActions(); return; }
+        setModal(ok("You’re in", "Your trial runs until <b>" + esc(fmtDate(r.ends)) + "</b>. Download " + esc(p.name) + " below.", fileLinks(r.files) + '<button type="button" class="btn ghost" data-act="close">Done</button>'));
+        renderActions();
+      }).catch(function (e) { err.textContent = e.message; btn.disabled = false; });
+    });
+  }
+  function waitModal(p) {
+    openModal(emailForm("wait", p, "We’re finishing payment setup. Leave your email and we’ll send you the checkout link for <b>" + esc(p.name) + "</b> the moment it’s live.", "Notify me", false), "Checkout opens soon");
+    wire(function (email, f, err, btn) {
+      btn.disabled = true;
+      post("/api/waitlist", { product: p.id, email: email }).then(function () {
+        setModal(ok("You’re on the list", "We’ll email <b>" + esc(email) + "</b> when checkout for " + esc(p.name) + " opens.", '<button type="button" class="btn ghost" data-act="close">Done</button>'));
+      }).catch(function (e) { err.textContent = e.message; btn.disabled = false; });
+    });
+  }
+  function wire(fn) {
+    var f = $("#zvform"); if (!f) return;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = f.email.value.trim(), err = $(".err", f), btn = $("button[type=submit]", f);
+      f.email.classList.remove("bad");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = "Enter a valid email address."; f.email.classList.add("bad"); f.email.focus(); return; }
+      err.textContent = ""; fn(email, f, err, btn);
+    });
+  }
+
+  /* ---- generic product page (/p/<id>/) ---- */
+  function productPage(p) {
+    var cover = safe(p.cover), video = safe(p.video);
+    var media = video ? '<div class="media"><video controls playsinline preload="metadata" ' + (cover ? 'poster="' + esc(cover) + '" ' : "") + 'src="' + esc(video) + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video></div>'
+      : cover ? '<div class="media" style="padding:0"><img src="' + esc(cover) + '" alt="' + esc(p.name) + ' cover" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>'
+      : '<div class="media"><span class="cv-t" style="font-size:20px">' + esc(p.type) + "</span></div>";
+    var notes = p.free ? ["Free to download and use in your edits", "No sign-up needed", "Support on Discord"]
+      : p.plugin ? ["7-day free trial, no card needed", "One payment, no subscription", "Refundable within 7 days (paid plugins)", "Support on Discord"]
+      : ["Download link arrives by email", "Final sale: paid assets aren’t refundable", "Questions? Ask on Discord"];
+    var feats = (p.features || []).map(function (f, i) { return '<div class="feat rv" style="--d:' + (i * 90) + 'ms"><span class="n">0' + (i + 1) + "</span><h3>" + esc(f) + "</h3></div>"; }).join("");
+    return '<a class="pillbtn back" href="/store/">← Back to the store</a><div class="pgrid">' + media + '<div class="buy"><div class="row"><span class="pill">' + esc(p.type) + "</span></div><h1>" + esc(p.name) + '</h1><p class="sub2" style="font-size:18px">' + esc(p.desc || p.tagline) + '</p><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">' + esc(p.price) + "</span>" + (p.free ? "" : '<span class="sub2" style="font-weight:500">one-time payment</span>') + '</div><div style="display:flex;flex-direction:column;gap:12px" data-product="' + esc(p.id) + '"></div><div class="note">' + notes.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div></div>" +
+      (feats ? '<section class="sec"><span class="label rv"><i style="background:#A9F900"></i>What you get</span><div class="feats">' + feats + "</div></section>" : "") +
+      '<section class="sec"><div class="spec rv"><div><span>Works with</span><span>' + esc(p.compat || "Premiere Pro") + "</span></div><div><span>Licence</span><span>" + esc(p.licence || "Use in your own and client work") + "</span></div><div><span>Payment</span><span>" + (p.free ? "Free" : "One time, no subscription") + "</span></div></div></section>";
+  }
+  function renderProductPage() {
+    var root = $("#pp"); if (!root) return;
+    var id = decodeURIComponent((location.pathname.match(/^\/p\/([^\/]+)/) || [])[1] || "");
+    var p = byId(id);
+    if (!p) { root.innerHTML = '<section class="sec first"><div class="empty"><b>We couldn’t find that product</b><a class="btn" style="margin-top:20px" href="/store/">Back to the store</a></div></section>'; return; }
+    d.title = p.name + " · Zenvy Studio";
+    root.innerHTML = productPage(p); renderActions(); reveal();
+  }
+
+  function render() { fillPrices(); renderGrids(); renderActions(); renderProductPage(); reveal(); }
+
+  /* ---- boot ---- */
+  reveal();
+  getJSON("/api/settings").then(function (j) { S.discord = j.discord; setDiscord(j.discord); }).catch(function () {});
+  getJSON("/api/products").then(function (j) { S.products = j.products; S.api = true; render(); }).catch(function () {
+    S.products = []; fallbackPrices();
+    var root = $("#pp"); if (root) root.innerHTML = '<section class="sec first"><div class="empty"><b>This page isn’t available right now</b><a class="btn" style="margin-top:20px" href="/store/">Back to the store</a></div></section>';
+  });
+})();
