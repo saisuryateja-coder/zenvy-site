@@ -155,11 +155,11 @@
     });
   }
   function waitModal(p) {
-    openModal(emailForm("wait", p, "We’re finishing payment setup. Leave your email and we’ll send you the checkout link for <b>" + esc(p.name) + "</b> the moment it’s live.", "Notify me", false), "Get your purchase link");
+    openModal(emailForm("wait", p, "Leave your email and we’ll send you the purchase link for <b>" + esc(p.name) + "</b>.", "Send me the link", false), "Get your purchase link");
     wire(function (email, f, err, btn) {
       btn.disabled = true;
       post("/api/waitlist", { product: p.id, email: email }).then(function () {
-        setModal(ok("You’re on the list", "We’ll email <b>" + esc(email) + "</b> when checkout for " + esc(p.name) + " opens.", '<button type="button" class="btn ghost" data-act="close">Done</button>'));
+        setModal(ok("You’re on the list", "We’ll email <b>" + esc(email) + "</b> your purchase link for " + esc(p.name) + ".", '<button type="button" class="btn ghost" data-act="close">Done</button>'));
       }).catch(function (e) { err.textContent = e.message; btn.disabled = false; });
     });
   }
