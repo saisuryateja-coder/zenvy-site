@@ -3,4 +3,5 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 Disallow: /dl/
+Disallow: /thanks/
 Sitemap: https://zenvystudio.com/sitemap.xml

@@ -168,6 +168,13 @@ pages["help"] = page("help", "Support", "Get help with Zenvy Studio products on 
 <div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord server</a></div></div>
 <div class="b">{faq(FAQ + [("How do I install a plugin?", "Download the .ccx file and double-click it. Adobe Creative Cloud installs it, then open it in Premiere Pro from Window, Extensions."), ("My download link expired", "Links expire for security. Open your customer portal from the order email to get a fresh link, or ask on Discord."), ("How do I move my key to a new computer?", "A key works on 2 computers. Deactivate one from the plugin panel, then activate the new one.")])}</div></div></section>""", "help")
 
+pages["thanks"] = page("thanks", "Thank you", "Thanks for your purchase. Here is how to activate your licence key.", f"""
+<section class="sec first" style="max-width:760px;margin-inline:auto"><span class="label"><i style="background:#A9F900"></i>Order complete</span><div class="shead"><h2 class="h2">Thank you.</h2></div>
+<div class="steps" style="margin-top:32px"><div class="step"><em style="background:linear-gradient(90deg,#A9F900,#CFFF69)">STEP 01</em><h3>Find your licence key</h3><p>Your licence key is in the email from our payment partner. It is also on the payment confirmation page.</p></div>
+<div class="step"><em style="background:#FFD829">STEP 02</em><h3>Open BinSync and paste it</h3><p>In Premiere Pro open Window, Extensions, BinSync. Paste the key on the activation screen and press Activate.</p></div>
+<div class="step"><em style="background:#31FCEB">STEP 03</em><h3>Need a hand?</h3><p>One key works on 2 computers. Ask any question in our Discord server.</p></div></div>
+<div class="row" style="margin-top:36px"><a class="btn" data-discord href="{DL}" rel="noopener">{ico('chat',18)}&nbsp; Join the Discord server</a><a class="btn ghost" href="/store/">Back to the store</a></div></section>""")
+
 pages["404"] = page("404", "Page not found", "That page doesn&rsquo;t exist.", f"""
 <section class="hero"><h1>Nothing on this <span class="glow">frame.</span></h1><p class="sub">The page you wanted isn&rsquo;t here. It may have moved.</p><div class="row" style="margin-top:40px"><a class="btn" href="/">Back home<span class="dot">{ico('back',16)}</span></a></div></section>""")
 
@@ -190,7 +197,7 @@ FS = "node_modules/@fontsource/hanken-grotesk/files"
 for x in [400, 500, 600, 700, 800]:
     n = f"hanken-grotesk-latin-{x}-normal.woff2"; shutil.copy(f"{R}/{FS}/{n}", f"{D}/fonts/{n}")
 open(f"{D}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g"><stop offset="0" stop-color="#A9F900"/><stop offset="1" stop-color="#CFFF69"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#g)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-open(f"{D}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /dl/\nSitemap: {URL}/sitemap.xml\n")
+open(f"{D}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /dl/\nDisallow: /thanks/\nSitemap: {URL}/sitemap.xml\n")
 urls = ["", "store", "binsync", "terms", "privacy", "refund-policy", "license", "help"]
 open(f"{D}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{URL}/{u}{'/' if u else ''}</loc></url>" for u in urls) + "</urlset>")
 open(f"{D}/_headers", "w").write("""/*

@@ -133,6 +133,7 @@
   }
   function ok(title, msg, extra) { return '<div class="okc">' + CHECK + "</div><h2>" + title + "</h2><p>" + msg + "</p>" + (extra || ""); }
   function fileLinks(files) { return files.map(function (f) { return '<a class="dl" href="' + esc(safe(f.url)) + '"><span>' + esc(f.name) + "</span>" + DLI + "</a>"; }).join(""); }
+  function keyBox(t) { return '<div class="keybox"><span>Your trial key</span><code>' + esc(t) + '</code><small>Paste it into BinSync the first time you open it.</small></div>'; }
   function filesModal(p) { openModal("<h2>" + esc(p.name) + "</h2><p>Your download is ready.</p>" + fileLinks(p.files), "Download"); }
   function emailForm(kind, p, intro, cta, withAgree) {
     return "<h2>" + esc(kind === "trial" ? "Start your 7-day free trial" : "Get your purchase link") + "</h2><p>" + intro + '</p><form id="zvform" novalidate style="display:flex;flex-direction:column;gap:14px"><input class="field" type="email" name="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address">' +
@@ -141,7 +142,7 @@
   }
   function trialModal(p) {
     var t = trialInfo(p.id);
-    if (t && t.ends > Date.now() && t.files) { openModal("<h2>" + esc(p.name) + "</h2><p>Your trial runs until <b>" + esc(fmtDate(t.ends)) + "</b>.</p>" + fileLinks(t.files), "Download"); return; }
+    if (t && t.ends > Date.now() && t.files) { openModal("<h2>" + esc(p.name) + "</h2><p>Your trial runs until <b>" + esc(fmtDate(t.ends)) + "</b>.</p>" + keyBox(t.token) + fileLinks(t.files), "Download"); return; }
     openModal(emailForm("trial", p, "Enter your email and download " + esc(p.name) + " right away. No card needed. After 7 days the plugin pauses until you buy it.", "Start free trial", true), "Start free trial");
     wire(function (email, f, err, btn) {
       if (!f.agree.checked) { err.textContent = "Please tick the box to continue."; return; }
@@ -149,7 +150,7 @@
       post("/api/trial", { product: p.id, email: email }).then(function (r) {
         try { localStorage.setItem("zv_trial_" + p.id, JSON.stringify({ token: r.token, ends: r.ends, files: r.files })); } catch (e) {}
         if (!r.active) { setModal(ok("Your trial has ended", "The 7-day trial for this email finished on " + esc(fmtDate(r.ends)) + ".", '<button type="button" class="btn ghost" data-act="close">Close</button>')); renderActions(); return; }
-        setModal(ok("You’re in", "Your trial runs until <b>" + esc(fmtDate(r.ends)) + "</b>. Download " + esc(p.name) + " below.", fileLinks(r.files) + '<button type="button" class="btn ghost" data-act="close">Done</button>'));
+        setModal(ok("You’re in", "Your trial runs until <b>" + esc(fmtDate(r.ends)) + "</b>. Download " + esc(p.name) + " below, then paste your key into the plugin.", keyBox(r.token) + fileLinks(r.files) + '<button type="button" class="btn ghost" data-act="close">Done</button>'));
         renderActions();
       }).catch(function (e) { err.textContent = e.message; btn.disabled = false; });
     });

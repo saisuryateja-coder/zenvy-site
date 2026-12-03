@@ -96,3 +96,40 @@ Products, prices, files, Discord and checkout links: use `/admin/`, no deploy ne
 - **Refunds and legal pages** are drafts written for a solo creator. Have them reviewed once before you take real payments.
 - **Dodo:** after the sale you also need Dodo to deliver the licence key and file. We set that up when verification is done.
 - To remove a trial or refund an email, delete the row in the D1 console (Storage, D1, `zenvy`, Console): `DELETE FROM trials WHERE email='x@y.com';`
+
+---
+
+# Part 2. Trial keys and purchase keys (test first, then live)
+
+## How it works
+- **Free trial:** the website gives the visitor a **trial key** (looks like `TRIAL-1A2B3C4D5E6F7A8B9C0D`) and the download. The plugin asks for the key on first launch. After 7 days the plugin stops until a purchase key is entered. One trial key works on 2 computers.
+- **Purchase:** the customer pays on Dodo, Dodo creates a **licence key** and emails it. The customer pastes it into the plugin. One key works on 2 computers. The customer can deactivate a computer from the plugin to move the key.
+- The plugin only talks to `zenvystudio.com`. The website checks purchase keys with Dodo.
+
+## Test everything before Dodo verifies you (Dodo Test Mode)
+Test Mode uses fake cards, no real money, and needs no verification.
+
+1. **Dodo dashboard:** switch **Live Mode off** (the toggle in the left sidebar). Everything you do next is test data.
+2. **Create the product** (Products, Create): name `BinSync`, one-time payment, price `$15`. Turn on **License keys**, set **activation limit to 2**, no expiry. If there is a "redirect / return URL" field, enter `https://zenvystudio.com/thanks/`.
+3. **Copy the product's checkout (payment) link.**
+4. **Admin on your site** (`/admin/`): edit BinSync, paste the link into **Checkout link**, Save. "Buy now" now opens Dodo.
+5. **Tell the website you are testing:** Cloudflare, Pages project, Settings, Variables and Secrets, add `DODO_API_BASE` = `https://test.dodopayments.com`. Then **Retry deployment**.
+   (Test keys only work against Dodo's test server. This variable is how the website knows.)
+6. **Buy it:** open the BinSync page in a private window, click Buy now, pay with card `4242 4242 4242 4242`, any future date, any 3 digits, any name and address.
+7. **Get the key:** in the confirmation email, or Dodo dashboard, Licenses.
+8. **Install plugin v0.5.0** (`BinSync-0.5.0_premierepro.ccx`): upload it in `/admin/` on BinSync (replace the old file), or double-click it on your PC with Premiere closed. Open Premiere, Window, Extensions, BinSync.
+9. **Test list:**
+   - The plugin shows **Activate BinSync**. Paste the trial key from the website: it works and shows "FREE TRIAL · 7 DAYS LEFT".
+   - Click **Remove key**, then paste the **purchase key** from step 7: it works and shows "Licensed on this computer".
+   - Paste a wrong key: you get "That key wasn't found".
+
+## Go live (after Dodo approves you)
+1. Dodo dashboard: Live Mode **on**. Create the same product again in live mode (licence keys on, limit 2). Copy its checkout link.
+2. `/admin/`: replace the **Checkout link** with the live link.
+3. Pages variables: **delete `DODO_API_BASE`** (or set it to `https://live.dodopayments.com`). Retry deployment.
+4. Buy once yourself with a real card if you want a final check, then refund it in Dodo.
+
+## Limits to know
+- Keys are checked when the plugin opens and about every 6 hours. If the customer is offline, it keeps working for 7 days since the last good check.
+- Someone technical could still bypass a plugin check. This stops casual sharing, not determined cracking, which is normal for small plugins.
+- Prices: one checkout link gives one price. Showing ₹499 in India and $15 elsewhere needs two Dodo products, or Dodo's local-currency conversion. Tell me which you want and I will wire it.

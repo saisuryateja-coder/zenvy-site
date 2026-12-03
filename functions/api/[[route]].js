@@ -1,3 +1,4 @@
+import { licenseRoute } from "../_license.js";
 import { json, ensureSchema, isIndia, publicProduct, adminProduct, priceText, adminEmail, emailOk, slugify, randHex, DAY } from "../_lib.js";
 
 const TYPES = ["Plugin", "Presets", "MOGRT", "Project file"];
@@ -41,7 +42,7 @@ export async function onRequest({ request, env, params }) {
       let t = await env.DB.prepare("SELECT * FROM trials WHERE email=? AND product=?").bind(email, p.id).first();
       if (!t) {
         const now = Date.now();
-        t = { token: randHex(24), email, product: p.id, started: now, ends: now + 7 * DAY };
+        t = { token: "TRIAL-" + randHex(10).toUpperCase(), email, product: p.id, started: now, ends: now + 7 * DAY };
         await env.DB.prepare("INSERT INTO trials (token,email,product,started,ends) VALUES (?,?,?,?,?)").bind(t.token, t.email, t.product, t.started, t.ends).run();
       }
       return json({ token: t.token, ends: t.ends, active: t.ends > Date.now(), files: files.map((f, i) => ({ name: f.name, url: `/dl/${p.id}/${i}?t=${t.token}` })) });
@@ -61,6 +62,8 @@ export async function onRequest({ request, env, params }) {
       await env.DB.prepare("INSERT OR IGNORE INTO waitlist (email,product,at) VALUES (?,?,?)").bind(email, p.id, Date.now()).run();
       return json({ ok: true });
     }
+
+    if (a === "license" && method === "POST") return licenseRoute(b, request, env);
 
     // ---------- admin (Cloudflare Access + email allow-list) ----------
     if (a === "admin") {

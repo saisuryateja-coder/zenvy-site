@@ -8,6 +8,7 @@ const SCHEMA = [
   `CREATE UNIQUE INDEX IF NOT EXISTS trials_one ON trials(email, product)`,
   `CREATE TABLE IF NOT EXISTS waitlist (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, product TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE(email, product))`,
   `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS activations (key TEXT NOT NULL, device TEXT NOT NULL, name TEXT DEFAULT '', instance TEXT DEFAULT '', kind TEXT DEFAULT 'trial', at INTEGER NOT NULL, PRIMARY KEY (key, device))`,
 ];
 let ready = null;
 export function ensureSchema(env) {
