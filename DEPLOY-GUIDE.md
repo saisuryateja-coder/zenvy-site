@@ -133,3 +133,12 @@ Test Mode uses fake cards, no real money, and needs no verification.
 - Keys are checked when the plugin opens and about every 6 hours. If the customer is offline, it keeps working for 7 days since the last good check.
 - Someone technical could still bypass a plugin check. This stops casual sharing, not determined cracking, which is normal for small plugins.
 - Prices: one checkout link gives one price. Showing ₹499 in India and $15 elsewhere needs two Dodo products, or Dodo's local-currency conversion. Tell me which you want and I will wire it.
+
+## Licence security (one-time setup, 5 minutes)
+
+1. Cloudflare, Pages project, **Settings, Variables and Secrets**: add a **secret** named `LICENSE_SIGN_KEY` and paste the contents of `private.key.txt` (the long text, one line). Keep that file private; never put it in GitHub. Then **Retry deployment**.
+2. Upload `BinSync-0.6.0_premierepro.ccx` in `/admin/` as the BinSync plugin file (this is what trial users download).
+3. Only after step 1 and 2 are live, tell existing customers to update. The new plugin refuses unsigned replies, so without the secret it would not activate.
+4. After a few weeks, add a plain variable `REQUIRE_SIGNED` = `1` and retry deployment. Old plugin versions (which can be cracked by editing one file) then stop working.
+5. In Dodo, set the licence key activation limit to **2** for BinSync so one purchased key can't be used on a crowd of computers.
+6. Keys that look shared show up at `/api/admin/flags` (while logged in to /admin/). Trial keys used from many places are blocked automatically; purchase keys are only flagged for you to review.

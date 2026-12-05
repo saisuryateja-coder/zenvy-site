@@ -202,7 +202,14 @@ open(f"{D}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" vie
 open(f"{D}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /dl/\nDisallow: /thanks/\nSitemap: {URL}/sitemap.xml\n")
 urls = ["", "store", "binsync", "terms", "privacy", "refund-policy", "license", "help"]
 open(f"{D}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{URL}/{u}{'/' if u else ''}</loc></url>" for u in urls) + "</urlset>")
+import hashlib as _h, base64 as _b
+JSH = _b.b64encode(_h.sha256(JS.encode()).digest()).decode()
+CSP = ("default-src 'self'; script-src 'self' 'sha256-" + JSH + "'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
+       "font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 open(f"{D}/_headers", "w").write("""/*
+  Content-Security-Policy: """ + CSP + """
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY

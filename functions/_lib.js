@@ -9,6 +9,13 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS waitlist (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, product TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE(email, product))`,
   `CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS activations (key TEXT NOT NULL, device TEXT NOT NULL, name TEXT DEFAULT '', instance TEXT DEFAULT '', kind TEXT DEFAULT 'trial', at INTEGER NOT NULL, PRIMARY KEY (key, device))`,
+
+  `CREATE TABLE IF NOT EXISTS rl (b TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS rl_b ON rl(b, at)`,
+  `CREATE TABLE IF NOT EXISTS seen (key TEXT NOT NULL, device TEXT NOT NULL, ip TEXT NOT NULL, cc TEXT DEFAULT '', at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS seen_k ON seen(key, at)`,
+  `CREATE TABLE IF NOT EXISTS flags (key TEXT PRIMARY KEY, kind TEXT, reason TEXT, at INTEGER, blocked INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS trial_devices (device TEXT PRIMARY KEY, key TEXT NOT NULL, at INTEGER NOT NULL)`,
 ];
 let ready = null;
 export function ensureSchema(env) {

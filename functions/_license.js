@@ -1,5 +1,6 @@
 // Licence checks used by the BinSync plugin. Trial keys live in our database; purchase keys are checked with Dodo.
 import { json, DAY } from "./_lib.js";
+import { ip, allow, hit, sign, noteUse, isBlocked } from "./_guard.js";
 
 const TRIAL_DEVICES = 2;
 const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
@@ -25,24 +26,41 @@ export async function licenseRoute(action, request, env) {
   const name = clip(body.name || "Computer", 80);
   if (!key || !device) return json({ ok: false, error: "missing" }, 400);
   if (!["activate", "check", "deactivate"].includes(action)) return json({ error: "Not found" }, 404);
+  const nonce = clip(body.nonce, 64).trim();
+  if (env.REQUIRE_SIGNED === "1" && nonce.length < 16) return json({ ok: false, error: "update_required" }, 426);
+  const who = ip(request);
+  // Slow down guessing and hammering: 60 calls per 10 minutes per address, and 12 failed attempts per 10 minutes.
+  if (!(await allow(env, "lic:" + who, 60, 600e3)) || !(await allow(env, "licfail:" + who, 12, 600e3, false))) return json({ ok: false, error: "rate_limited" }, 429);
+  const fail = async (error, status = 200, extra = {}) => { if (error === "invalid_key" || error === "inactive") await hit(env, "licfail:" + who); return json({ ok: false, error, ...extra }, status); };
+  const okOut = async (k, type, ends, extra = {}) => {
+    const sig = nonce.length >= 16 ? await sign(env, { key: k, device, type, ends, nonce }) : null;
+    return json({ ok: true, type, ...(ends ? { ends, daysLeft: Math.max(0, Math.ceil((ends - Date.now()) / DAY)) } : {}), ...extra, ...(sig || {}) });
+  };
 
   const trial = /^TRIAL-/i.test(key) || (!key.includes("-") && key.length === 48) ? await findTrial(env, key) : null;
 
   // ----- trial keys -----
+  if (!trial && /^TRIAL-/i.test(key)) return fail("invalid_key");
   if (trial) {
     const act = await env.DB.prepare("SELECT * FROM activations WHERE key=? AND device=?").bind(trial.token, device).first();
     if (action === "deactivate") {
       await env.DB.prepare("DELETE FROM activations WHERE key=? AND device=?").bind(trial.token, device).run();
       return json({ ok: true });
     }
+    if (await isBlocked(env, trial.token)) return json({ ok: false, error: "inactive" });
     if (trial.ends < Date.now()) return json({ ok: false, error: "trial_ended", ends: trial.ends });
     if (!act) {
       if (action === "check") return json({ ok: false, error: "not_activated" });
+      // One free trial per computer, whatever email it was requested with.
+      const used = await env.DB.prepare("SELECT key FROM trial_devices WHERE device=?").bind(device).first();
+      if (used && used.key !== trial.token) return json({ ok: false, error: "trial_used" });
       const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM activations WHERE key=?").bind(trial.token).first()).n;
       if (n >= TRIAL_DEVICES) return json({ ok: false, error: "limit_reached" });
+      await env.DB.prepare("INSERT OR IGNORE INTO trial_devices (device,key,at) VALUES (?,?,?)").bind(device, trial.token, Date.now()).run();
       await env.DB.prepare("INSERT INTO activations (key,device,name,instance,kind,at) VALUES (?,?,?,?,?,?)").bind(trial.token, device, name, "", "trial", Date.now()).run();
     }
-    return json(trialOut(trial));
+    if (await noteUse(env, trial.token, device, request, "trial")) return json({ ok: false, error: "inactive" });
+    return okOut(trial.token, "trial", trial.ends);
   }
 
   // ----- purchase keys (Dodo) -----
@@ -55,7 +73,7 @@ export async function licenseRoute(action, request, env) {
     }
     if (act) {
       const v = await dodo(env, "/licenses/validate", { license_key: key, license_key_instance_id: act.instance });
-      if (v.status === 200 && v.data && v.data.valid) return json({ ok: true, type: "paid" });
+      if (v.status === 200 && v.data && v.data.valid) { await noteUse(env, key, device, request, "paid"); return okOut(key, "paid", 0); }
       if (v.status >= 500) return json({ ok: false, error: "unavailable" }, 502);
       await env.DB.prepare("DELETE FROM activations WHERE key=? AND device=?").bind(key, device).run();
       return json({ ok: false, error: "invalid_key" });
@@ -65,9 +83,10 @@ export async function licenseRoute(action, request, env) {
     if (a.status === 201 || a.status === 200) {
       const id = a.data && a.data.id ? String(a.data.id) : "";
       await env.DB.prepare("INSERT OR REPLACE INTO activations (key,device,name,instance,kind,at) VALUES (?,?,?,?,?,?)").bind(key, device, name, id, "paid", Date.now()).run();
-      return json({ ok: true, type: "paid", customer: a.data && a.data.customer ? clip(a.data.customer.name, 60) : "" });
+      await noteUse(env, key, device, request, "paid");
+      return okOut(key, "paid", 0, { customer: a.data && a.data.customer ? clip(a.data.customer.name, 60) : "" });
     }
-    if (a.status === 404) return json({ ok: false, error: "invalid_key" });
+    if (a.status === 404) return fail("invalid_key");
     if (a.status === 422) return json({ ok: false, error: "limit_reached" });
     if (a.status === 403) return json({ ok: false, error: "inactive" });
     return json({ ok: false, error: "unavailable" }, 502);

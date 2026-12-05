@@ -1,4 +1,5 @@
 import { licenseRoute } from "../_license.js";
+import { ip as ipOf, allow, cleanEmail, isDisposable } from "../_guard.js";
 import { json, ensureSchema, isIndia, publicProduct, adminProduct, priceText, adminEmail, emailOk, slugify, randHex, DAY } from "../_lib.js";
 
 const TYPES = ["Plugin", "Presets", "MOGRT", "Project file"];
@@ -33,14 +34,18 @@ export async function onRequest({ request, env, params }) {
     }
     if (a === "trial" && !b && method === "POST") {
       const body = await request.json().catch(() => ({}));
-      const email = clip(body.email, 254).trim().toLowerCase();
-      if (!emailOk(email)) return json({ error: "Enter a valid email address." }, 400);
+      const typed = clip(body.email, 254).trim().toLowerCase();
+      if (!emailOk(typed)) return json({ error: "Enter a valid email address." }, 400);
+      const ce = cleanEmail(typed), email = ce.email;
+      if (isDisposable(ce.domain)) return json({ error: "Please use a real email address, not a temporary one." }, 400);
       const p = await env.DB.prepare("SELECT * FROM products WHERE id=? AND status='live' AND type='Plugin' AND free=0").bind(clip(body.product, 60)).first();
       if (!p) return json({ error: "That product has no free trial." }, 404);
       const files = JSON.parse(p.files || "[]");
       if (!files.length) return json({ error: "The trial download is not ready yet. Please check back soon." }, 409);
-      let t = await env.DB.prepare("SELECT * FROM trials WHERE email=? AND product=?").bind(email, p.id).first();
+      let t = await env.DB.prepare("SELECT * FROM trials WHERE (email=? OR email=?) AND product=?").bind(email, typed, p.id).first();
       if (!t) {
+        // New trials: at most 3 per address per day, so nobody can mass-produce them.
+        if (!(await allow(env, "trial:" + ipOf(request), 3, 86400e3))) return json({ error: "Too many trial requests from your network today. Try again tomorrow." }, 429);
         const now = Date.now();
         t = { token: "TRIAL-" + randHex(10).toUpperCase(), email, product: p.id, started: now, ends: now + 7 * DAY };
         await env.DB.prepare("INSERT INTO trials (token,email,product,started,ends) VALUES (?,?,?,?,?)").bind(t.token, t.email, t.product, t.started, t.ends).run();
@@ -110,6 +115,15 @@ export async function onRequest({ request, env, params }) {
       if (b === "status" && c && method === "POST") {
         const d = await request.json().catch(() => ({}));
         await env.DB.prepare("UPDATE products SET status=? WHERE id=?").bind(d.status === "live" ? "live" : "draft", c).run();
+        return json({ ok: true });
+      }
+      if (b === "flags" && method === "GET") {
+        const f = await env.DB.prepare("SELECT key,kind,reason,at,blocked FROM flags ORDER BY at DESC LIMIT 200").all();
+        return json({ flags: f.results });
+      }
+      if (b === "flags" && c && method === "DELETE") {
+        await env.DB.prepare("DELETE FROM flags WHERE key=?").bind(decodeURIComponent(c)).run();
+        await env.DB.prepare("DELETE FROM seen WHERE key=?").bind(decodeURIComponent(c)).run();
         return json({ ok: true });
       }
       if (b === "leads" && method === "GET") {
