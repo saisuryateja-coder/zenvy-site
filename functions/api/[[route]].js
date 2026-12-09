@@ -67,10 +67,13 @@ export async function onRequest({ request, env, params }) {
       if (!p) return json({ error: "Tell us which plugin you bought: email hellozenvystudios@gmail.com." }, 404);
       let ok = false;
       try {
-        const r = await fetch((env.DODO_API_BASE || "https://live.dodopayments.com").replace(/\/+$/, "") + "/licenses/validate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ license_key: key }) });
-        const d = await r.json().catch(() => null);
-        ok = r.status === 200 && !!(d && d.valid);
-        if (r.status >= 500) return json({ error: "Our payment partner is busy. Try again in a minute." }, 503);
+        const conf = (env.DODO_API_BASE || "https://live.dodopayments.com").replace(/\/+$/, "");
+        for (const base of [conf, conf.includes("test.") ? "https://live.dodopayments.com" : "https://test.dodopayments.com"]) {
+          const r = await fetch(base + "/licenses/validate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ license_key: key }) });
+          const d = await r.json().catch(() => null);
+          if (r.status >= 500) return json({ error: "Our payment partner is busy. Try again in a minute." }, 503);
+          if (r.status === 200 && d && d.valid) { ok = true; break; }
+        }
       } catch (e) { return json({ error: "Couldn't check the key right now. Try again in a minute." }, 503); }
       if (!ok) { await hit(env, "buyerfail:" + who); return json({ error: "That licence key wasn't found. Copy it again from your purchase email." }, 400); }
       const tok = "B" + randHex(16);

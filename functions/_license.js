@@ -6,12 +6,25 @@ const TRIAL_DEVICES = 2;
 const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
 const dodoBase = (env) => (env.DODO_API_BASE || "https://live.dodopayments.com").replace(/\/+$/, "");
 
-async function dodo(env, path, body) {
-  const r = await fetch(dodoBase(env) + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const LIVE = "https://live.dodopayments.com", TEST = "https://test.dodopayments.com";
+async function dodoAt(base, path, body) {
+  const r = await fetch(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   let data = null;
   try { data = await r.json(); } catch (e) {}
-  return { status: r.status, data };
+  return { status: r.status, data, base };
 }
+// Keys bought in live mode exist only on Dodo's live server and test keys only on the test server.
+// Try the configured server first; if it doesn't know the key, try the other one, so a leftover
+// test setting can never lock out real customers.
+async function dodoAny(env, path, body) {
+  const first = dodoBase(env), second = first === LIVE ? TEST : LIVE;
+  const a = await dodoAt(first, path, body);
+  if (a.status !== 404) return a;
+  const b = await dodoAt(second, path, body);
+  return b.status === 404 ? a : b;
+}
+const baseOf = (act, env) => (act && act.kind === "paid:test" ? TEST : act && act.kind === "paid:live" ? LIVE : dodoBase(env));
+const dodo = (env, path, body, act) => dodoAt(baseOf(act, env), path, body);
 async function findTrial(env, key) {
   let t = await env.DB.prepare("SELECT * FROM trials WHERE token=?").bind(key).first();
   if (!t) t = await env.DB.prepare("SELECT * FROM trials WHERE token=?").bind(key.toUpperCase()).first();
@@ -67,22 +80,22 @@ export async function licenseRoute(action, request, env) {
   const act = await env.DB.prepare("SELECT * FROM activations WHERE key=? AND device=?").bind(key, device).first();
   try {
     if (action === "deactivate") {
-      if (act && act.instance) await dodo(env, "/licenses/deactivate", { license_key: key, license_key_instance_id: act.instance });
+      if (act && act.instance) await dodo(env, "/licenses/deactivate", { license_key: key, license_key_instance_id: act.instance }, act);
       await env.DB.prepare("DELETE FROM activations WHERE key=? AND device=?").bind(key, device).run();
       return json({ ok: true });
     }
     if (act) {
-      const v = await dodo(env, "/licenses/validate", { license_key: key, license_key_instance_id: act.instance });
+      const v = await dodo(env, "/licenses/validate", { license_key: key, license_key_instance_id: act.instance }, act);
       if (v.status === 200 && v.data && v.data.valid) { await noteUse(env, key, device, request, "paid"); return okOut(key, "paid", 0); }
       if (v.status >= 500) return json({ ok: false, error: "unavailable" }, 502);
       await env.DB.prepare("DELETE FROM activations WHERE key=? AND device=?").bind(key, device).run();
       return json({ ok: false, error: "invalid_key" });
     }
     if (action === "check") return json({ ok: false, error: "not_activated" });
-    const a = await dodo(env, "/licenses/activate", { license_key: key, name: name });
+    const a = await dodoAny(env, "/licenses/activate", { license_key: key, name: name });
     if (a.status === 201 || a.status === 200) {
       const id = a.data && a.data.id ? String(a.data.id) : "";
-      await env.DB.prepare("INSERT OR REPLACE INTO activations (key,device,name,instance,kind,at) VALUES (?,?,?,?,?,?)").bind(key, device, name, id, "paid", Date.now()).run();
+      await env.DB.prepare("INSERT OR REPLACE INTO activations (key,device,name,instance,kind,at) VALUES (?,?,?,?,?,?)").bind(key, device, name, id, a.base === TEST ? "paid:test" : "paid:live", Date.now()).run();
       await noteUse(env, key, device, request, "paid");
       return okOut(key, "paid", 0, { customer: a.data && a.data.customer ? clip(a.data.customer.name, 60) : "" });
     }
