@@ -208,6 +208,30 @@
 
   function render() { fillPrices(); renderGrids(); renderActions(); renderProductPage(); reveal(); }
 
+
+  /* ---- thanks page: start the buyer's download ---- */
+  function buyerPage() {
+    var box = $("#buyer"); if (!box) return;
+    var raw = location.search.replace(/^\?/, "").replace(/\?/g, "&"), q = {};
+    raw.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) { try { q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); } catch (e) {} } });
+    var prod = q.p || "", key = (q.license_key || "").split(",")[0].trim();
+    function form(msg) {
+      box.innerHTML = (msg ? '<p class="sub2">' + msg + "</p>" : "") + '<h3 style="margin:18px 0 10px">Download with your licence key</h3><form id="bform" novalidate style="display:flex;flex-direction:column;gap:12px;max-width:520px"><input class="field" name="key" placeholder="Licence key from your purchase email" autocomplete="off" aria-label="Licence key"><div class="err" role="alert"></div><button class="btn" type="submit">Download the plugin<span class="dot">' + ARR + "</span></button></form>";
+      var f = $("#bform"); f.addEventListener("submit", function (e) { e.preventDefault(); var k = f.key.value.trim(), err = f.querySelector(".err"); if (!k) { err.textContent = "Paste your licence key."; return; } err.textContent = ""; go(k, err); });
+    }
+    function go(k, err) {
+      box.querySelector("button") && (box.querySelector("button").disabled = true);
+      post("/api/buyer", { key: k, product: prod }).then(function (r) {
+        var f = r.files[0];
+        box.innerHTML = '<p class="sub2" style="font-size:18px;color:inherit"><b>Your download has started.</b></p><p class="sub2">If it didn’t start, <a href="' + esc(safe(f.url)) + '">click here to download ' + esc(r.product) + "</a>. You can also find the plugin file in your purchase email.</p>" +
+          '<div class="keybox" style="margin-top:18px"><span>Your licence key</span><code>' + esc(k) + "</code><small>Paste it into " + esc(r.product) + " when you open it in Premiere Pro.</small></div>";
+        setTimeout(function () { location.href = f.url; }, 400);
+      }).catch(function (e) { if (err) { err.textContent = e.message; var b = box.querySelector("button"); if (b) b.disabled = false; } else form(esc(e.message)); });
+    }
+    if (q.status && !/^(succeeded|success|active)$/i.test(q.status)) { box.innerHTML = '<p class="sub2"><b>Your payment wasn’t completed.</b> Please try again from the product page. If money left your account, email <a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a>.</p>'; return; }
+    if (key) go(key, null); else form("");
+  }
+  buyerPage();
   /* ---- boot ---- */
   reveal();
   getJSON("/api/settings").then(function (j) { S.discord = j.discord; setDiscord(j.discord); }).catch(function () {});

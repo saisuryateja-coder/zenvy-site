@@ -15,6 +15,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS seen (key TEXT NOT NULL, device TEXT NOT NULL, ip TEXT NOT NULL, cc TEXT DEFAULT '', at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS seen_k ON seen(key, at)`,
   `CREATE TABLE IF NOT EXISTS flags (key TEXT PRIMARY KEY, kind TEXT, reason TEXT, at INTEGER, blocked INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS buyer_dl (token TEXT PRIMARY KEY, key TEXT NOT NULL, product TEXT NOT NULL, ends INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS trial_devices (device TEXT PRIMARY KEY, key TEXT NOT NULL, at INTEGER NOT NULL)`,
 ];
 let ready = null;
@@ -42,6 +43,11 @@ export const priceFor = (p, india) => (p.free ? 0 : india ? p.inr : p.usd);
 export const priceText = (p, india) => (p.free ? "Free" : india ? "₹" + trim(p.inr) : "$" + trim(p.usd));
 const trim = (n) => String(Number(n)).replace(/\.0+$/, "");
 
+// Dodo checkout links send the buyer back to our thanks page, which starts the download.
+export function withReturn(url, id) {
+  if (!url || !/^https:\/\/([a-z0-9-]+\.)*dodopayments\.com\//i.test(url) || /[?&]redirect_url=/.test(url)) return url;
+  return url + (url.includes("?") ? "&" : "?") + "redirect_url=" + encodeURIComponent("https://zenvystudio.com/thanks/?p=" + id);
+}
 export function publicProduct(r, india) {
   const files = JSON.parse(r.files || "[]");
   const cover = r.cover ? "/media/" + r.cover : "";
@@ -53,7 +59,7 @@ export function publicProduct(r, india) {
     plugin: r.type === "Plugin",
     hasFile: files.length > 0,
     buyable: !r.free && !!r.buy_url,
-    buyUrl: !r.free ? r.buy_url || "" : "",
+    buyUrl: !r.free ? withReturn(r.buy_url || "", r.id) : "",
     files: r.free ? files.map((f, i) => ({ name: f.name, size: f.size, url: `/dl/${r.id}/${i}` })) : [],
   };
 }

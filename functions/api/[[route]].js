@@ -1,5 +1,5 @@
 import { licenseRoute } from "../_license.js";
-import { ip as ipOf, allow, cleanEmail, isDisposable } from "../_guard.js";
+import { ip as ipOf, allow, hit, cleanEmail, isDisposable } from "../_guard.js";
 import { json, ensureSchema, isIndia, publicProduct, adminProduct, priceText, adminEmail, emailOk, slugify, randHex, DAY } from "../_lib.js";
 
 const TYPES = ["Plugin", "Presets", "MOGRT", "Project file"];
@@ -53,6 +53,30 @@ export async function onRequest({ request, env, params }) {
         await env.DB.prepare("INSERT INTO trials (token,email,product,started,ends) VALUES (?,?,?,?,?)").bind(t.token, t.email, t.product, t.started, t.ends).run();
       }
       return json({ token: t.token, ends: t.ends, active: t.ends > Date.now(), files: files.map((f, i) => ({ name: f.name, url: `/dl/${p.id}/${i}?t=${t.token}` })) });
+    }
+    // Buyers: a valid Dodo licence key unlocks the plugin download for 30 minutes.
+    if (a === "buyer" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const key = clip(body.key, 120).trim();
+      const who = ipOf(request);
+      if (!(await allow(env, "buyer:" + who, 20, 600e3)) || !(await allow(env, "buyerfail:" + who, 10, 600e3, false))) return json({ error: "Too many tries. Wait a few minutes and try again." }, 429);
+      if (!key) return json({ error: "Paste your licence key." }, 400);
+      if (/^TRIAL-/i.test(key)) return json({ error: "That is a free trial key. Use the licence key from your purchase email." }, 400);
+      const live = (await env.DB.prepare("SELECT * FROM products WHERE status='live' AND type='Plugin' AND free=0").all()).results.filter((p) => JSON.parse(p.files || "[]").length);
+      const p = live.find((x) => x.id === clip(body.product, 60)) || (live.length === 1 ? live[0] : null);
+      if (!p) return json({ error: "Tell us which plugin you bought: email hellozenvystudios@gmail.com." }, 404);
+      let ok = false;
+      try {
+        const r = await fetch((env.DODO_API_BASE || "https://live.dodopayments.com").replace(/\/+$/, "") + "/licenses/validate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ license_key: key }) });
+        const d = await r.json().catch(() => null);
+        ok = r.status === 200 && !!(d && d.valid);
+        if (r.status >= 500) return json({ error: "Our payment partner is busy. Try again in a minute." }, 503);
+      } catch (e) { return json({ error: "Couldn't check the key right now. Try again in a minute." }, 503); }
+      if (!ok) { await hit(env, "buyerfail:" + who); return json({ error: "That licence key wasn't found. Copy it again from your purchase email." }, 400); }
+      const tok = "B" + randHex(16);
+      await env.DB.prepare("INSERT INTO buyer_dl (token,key,product,ends) VALUES (?,?,?,?)").bind(tok, key, p.id, Date.now() + 30 * 60000).run();
+      const files = JSON.parse(p.files || "[]");
+      return json({ product: p.name, files: files.map((f, i) => ({ name: f.name, url: `/dl/${p.id}/${i}?b=${tok}` })) });
     }
     if (a === "trial" && b === "status" && method === "GET") {
       const tok = new URL(request.url).searchParams.get("token") || "";

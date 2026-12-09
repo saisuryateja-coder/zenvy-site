@@ -170,11 +170,12 @@ pages["help"] = page("help", "Support", "Get help with Zenvy Studio products on 
 <div class="two" style="margin-top:40px"><div class="a rv" style="display:flex;flex-direction:column;gap:18px"><p class="sub2" style="font-size:18px">Ask anything on Discord and you&rsquo;ll hear back from the person who built the tools.</p><div><a class="btn nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord server</a></div><p class="sub2" style="font-size:16px">Prefer email? Write to <a href="mailto:{EM}">{EM}</a>.</p></div>
 <div class="b">{faq(FAQ + [("How do I install a plugin?", "Download the .ccx file and double-click it. Adobe Creative Cloud installs it, then open it in Premiere Pro from Window, Extensions."), ("My download link expired", "Links expire for security. Open your customer portal from the order email to get a fresh link, or ask on Discord."), ("How do I move my key to a new computer?", "A key works on 2 computers. Deactivate one from the plugin panel, then activate the new one.")])}</div></div></section>""", "help")
 
-pages["thanks"] = page("thanks", "Thank you", "Thanks for your purchase. Here is how to activate your licence key.", f"""
+pages["thanks"] = page("thanks", "Thank you", "Thanks for your purchase. Your download starts here.", f"""
 <section class="sec first" style="max-width:760px;margin-inline:auto"><span class="label"><i style="background:#A9F900"></i>Order complete</span><div class="shead"><h2 class="h2">Thank you.</h2></div>
-<div class="steps" style="margin-top:32px"><div class="step"><em style="background:linear-gradient(90deg,#A9F900,#CFFF69)">STEP 01</em><h3>Find your licence key</h3><p>Your licence key is in the email from our payment partner. It is also on the payment confirmation page.</p></div>
-<div class="step"><em style="background:#FFD829">STEP 02</em><h3>Open BinSync and paste it</h3><p>In Premiere Pro open Window, Extensions, BinSync. Paste the key on the activation screen and press Activate.</p></div>
-<div class="step"><em style="background:#31FCEB">STEP 03</em><h3>Need a hand?</h3><p>One key works on 2 computers. Ask any question in our Discord server.</p></div></div>
+<div id="buyer" class="buyer" style="margin-top:24px"><p class="sub2">Getting your download ready&hellip;</p></div>
+<div class="steps" style="margin-top:40px"><div class="step"><em style="background:linear-gradient(90deg,#A9F900,#CFFF69)">STEP 01</em><h3>Install the plugin</h3><p>Double-click the downloaded .ccx file. Adobe Creative Cloud installs it for you.</p></div>
+<div class="step"><em style="background:#FFD829">STEP 02</em><h3>Paste your licence key</h3><p>In Premiere Pro open Window, Extensions, BinSync. Paste the key from your purchase email and press Activate.</p></div>
+<div class="step"><em style="background:#31FCEB">STEP 03</em><h3>Need a hand?</h3><p>One key works on 2 computers. Email <a href="mailto:{EM}">{EM}</a> or ask in our Discord server.</p></div></div>
 <div class="row" style="margin-top:36px"><a class="btn nd" data-discord href="{DL}" rel="noopener">{ico('chat',18)}Join the Discord server</a><a class="btn ghost" href="/store/">Back to the store</a></div></section>""")
 
 pages["404"] = page("404", "Page not found", "That page doesn&rsquo;t exist.", f"""
