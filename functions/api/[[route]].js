@@ -43,7 +43,9 @@ export async function onRequest({ request, env, params }) {
       const files = JSON.parse(p.files || "[]");
       if (!files.length) return json({ error: "The trial download is not ready yet. Please check back soon." }, 409);
       let t = await env.DB.prepare("SELECT * FROM trials WHERE (email=? OR email=?) AND product=?").bind(email, typed, p.id).first();
-      if (!t) {
+      // One free trial per email per product. A repeat request gets no new key and no download.
+      if (t) return json({ used: true, ends: t.ends, active: t.ends > Date.now() });
+      {
         // New trials: at most 3 per address per day, so nobody can mass-produce them.
         if (!(await allow(env, "trial:" + ipOf(request), 3, 86400e3))) return json({ error: "Too many trial requests from your network today. Try again tomorrow." }, 429);
         const now = Date.now();

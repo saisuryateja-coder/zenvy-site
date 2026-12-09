@@ -148,6 +148,14 @@
       if (!f.agree.checked) { err.textContent = "Please tick the box to continue."; return; }
       btn.disabled = true;
       post("/api/trial", { product: p.id, email: email }).then(function (r) {
+        if (r.used) {
+          var buy = p.buyable ? '<a class="btn" href="' + esc(safe(p.buyUrl)) + '" rel="noopener">Buy ' + esc(p.name) + " · " + esc(p.price) + '<span class="dot">' + ARR + "</span></a>" : "";
+          var msg = r.active
+            ? "This email already started its free trial of " + esc(p.name) + ". It runs until <b>" + esc(fmtDate(r.ends)) + "</b>. Use the key you got then, or buy " + esc(p.name) + " to keep using it."
+            : "This email already used its 7-day free trial of " + esc(p.name) + ". Buy " + esc(p.name) + " to keep using it.";
+          setModal("<h2>" + (r.active ? "Free trial already started" : "Your free trial is over") + "</h2><p>" + msg + "</p>" + buy + '<button type="button" class="btn ghost" data-act="close">Close</button>');
+          return;
+        }
         try { localStorage.setItem("zv_trial_" + p.id, JSON.stringify({ token: r.token, ends: r.ends, files: r.files })); } catch (e) {}
         if (!r.active) { setModal(ok("Your trial has ended", "The 7-day trial for this email finished on " + esc(fmtDate(r.ends)) + ".", '<button type="button" class="btn ghost" data-act="close">Close</button>')); renderActions(); return; }
         setModal(ok("You’re in", "Your trial runs until <b>" + esc(fmtDate(r.ends)) + "</b>. Download " + esc(p.name) + " below, then paste your key into the plugin.", keyBox(r.token) + fileLinks(r.files) + '<button type="button" class="btn ghost" data-act="close">Done</button>'));
