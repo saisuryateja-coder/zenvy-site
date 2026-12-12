@@ -90,17 +90,37 @@
     }).catch(function () { $$("[data-price]").forEach(function (el) { var f = FALLBACK[el.getAttribute("data-price")]; el.textContent = f ? f[0] : ""; }); });
   }
 
+  /* ---- category chips: filter the grid right after them ---- */
+  function applyChips(box, anim) {
+    var on = box.querySelector('[aria-pressed="true"]'), f = on ? on.getAttribute("data-f") : "all";
+    var g = box.parentNode.querySelector("[data-grid]"); if (!g) return;
+    $$("a.pcard", g).forEach(function (c) {
+      var t = (c.getAttribute("data-type") || "").toLowerCase(), ap = (c.getAttribute("data-app") || "").toLowerCase();
+      var show = f === "all" || (f.indexOf("app:") === 0 ? ap.indexOf(f.slice(4)) > -1 : t.indexOf(f) === 0);
+      c.classList.toggle("hid", !show);
+      if (show && anim) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+    });
+  }
+  $$(".chips").forEach(function (box) {
+    box.addEventListener("click", function (e) {
+      var btn = e.target.closest(".chip"); if (!btn) return;
+      $$(".chip", box).forEach(function (x) { x.setAttribute("aria-pressed", x === btn ? "true" : "false"); });
+      applyChips(box, true);
+    });
+  });
+
   /* ---- store grid ---- */
   var SOON = '<div class="pcard soon-card rv"><div class="cover soon"><span class="tag">More to come</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>';
   function card(p, i) {
     var cover = safe(p.cover);
-    return '<a class="pcard rv" style="--d:' + (i * 80) + 'ms" href="' + esc(href(p)) + '"><div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '<span class="cv-t">' + esc(p.type) + "</span>") + '<span class="tag">' + esc(p.type) + '</span></div><div class="pb"><h3>' + esc(p.name) + "</h3><p>" + esc(p.tagline) + '</p><div class="pf">' + (p.free ? '<span class="free">Free</span>' : '<span class="price">' + esc(p.price) + "</span>") + '<span class="go">' + (p.free ? "Get it" : "View") + "<span>" + ARR15 + "</span></span></div></div></a>";
+    return '<a class="pcard rv" style="--d:' + (i * 80) + 'ms" href="' + esc(href(p)) + '" data-type="' + esc(p.type || "") + '" data-app="' + esc(p.compat || "") + '"><div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '<span class="cv-t">' + esc(p.type) + "</span>") + '<span class="tag">' + esc(p.type) + '</span></div><div class="pb"><h3>' + esc(p.name) + "</h3><p>" + esc(p.tagline) + '</p><div class="pf">' + (p.free ? '<span class="free">Free</span>' : '<span class="price">' + esc(p.price) + "</span>") + '<span class="go">' + (p.free ? "Get it" : "View") + "<span>" + ARR15 + "</span></span></div></div></a>";
   }
   function renderGrids() {
     $$("[data-grid]").forEach(function (g) {
       var limit = g.getAttribute("data-grid") === "latest" ? 3 : 999, list = S.products.slice(0, limit);
       g.innerHTML = list.length ? list.map(card).join("") + (list.length < limit ? SOON : "") : '<div class="empty"><b>No products yet</b>Check back soon.</div>';
     });
+    $$(".chips").forEach(function (b) { applyChips(b, false); });
     reveal();
   }
 
@@ -193,8 +213,8 @@
       : p.plugin ? ["7-day free trial, no card needed", "One payment, no subscription", "Refundable within 7 days (paid plugins)", "Support on Discord"]
       : ["Download link arrives by email", "Final sale: paid assets aren’t refundable", "Questions? Ask on Discord"];
     var feats = (p.features || []).map(function (f, i) { return '<div class="feat rv" style="--d:' + (i * 90) + 'ms"><span class="n">0' + (i + 1) + "</span><h3>" + esc(f) + "</h3></div>"; }).join("");
-    return '<a class="pillbtn back" href="/store/">← Back to the store</a><div class="pgrid">' + media + '<div class="buy"><div class="row"><span class="pill">' + esc(p.type) + "</span></div><h1>" + esc(p.name) + '</h1><p class="sub2" style="font-size:18px">' + esc(p.desc || p.tagline) + '</p><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">' + esc(p.price) + "</span>" + (p.free ? "" : '<span class="sub2" style="font-weight:500">one-time payment</span>') + '</div><div style="display:flex;flex-direction:column;gap:12px" data-product="' + esc(p.id) + '"></div><div class="note">' + notes.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div></div>" +
-      (feats ? '<section class="sec"><span class="label rv"><i style="background:#A9F900"></i>What you get</span><div class="feats">' + feats + "</div></section>" : "") +
+    return '<section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/">← Back to the store</a><div class="pgrid">' + media + '<div class="buy"><div class="row"><span class="pill">' + esc(p.type) + "</span></div><h1>" + esc(p.name) + '</h1><p class="sub2" style="font-size:18px">' + esc(p.desc || p.tagline) + '</p><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">' + esc(p.price) + "</span>" + (p.free ? "" : '<span class="sub2" style="font-weight:500">one-time payment</span>') + '</div><div style="display:flex;flex-direction:column;gap:12px" data-product="' + esc(p.id) + '" class="row"></div><div class="note">' + notes.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div></div></div></section>" +
+      (feats ? '<section class="sec"><span class="label rv">What you get</span><div class="feats">' + feats + "</div></section>" : "") +
       '<section class="sec"><div class="spec rv"><div><span>Works with</span><span>' + esc(p.compat || "Premiere Pro") + "</span></div><div><span>Licence</span><span>" + esc(p.licence || "Use in your own and client work") + "</span></div><div><span>Payment</span><span>" + (p.free ? "Free" : "One time, no subscription") + "</span></div></div></section>";
   }
   function renderProductPage() {

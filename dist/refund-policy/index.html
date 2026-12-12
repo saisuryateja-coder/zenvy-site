@@ -243,18 +243,102 @@ a.pcard,.feat,.step,.tile{transition-property:opacity,transform,translate,box-sh
 a.pcard:hover{transform:none;translate:0 -5px}.feat:hover,.step:hover{transform:none;translate:0 -4px}
 a.pcard:active{transform:scale(.99);translate:0 -2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-delay:0s!important;transition-delay:0s!important}.hero::after,.fw::before{animation:none!important}a.pcard:hover,.feat:hover,.step:hover,.tile:hover{translate:none;transform:none}}
+/* ===== Navy Glow structure ===== */
+.wrap{max-width:none;padding:16px 0 0}
+.nav{width:calc(100% - 24px);animation:navIn .7s var(--ease) backwards}
+.ctn,.sec{max-width:1280px;margin-left:auto;margin-right:auto;padding-left:clamp(16px,3.2vw,48px);padding-right:clamp(16px,3.2vw,48px)}
+.sec .sec{padding-left:0;padding-right:0;max-width:none}
+.ctn{position:relative;z-index:1}
+.ctr{text-align:center;justify-content:center}
+.hero{margin:-82px 0 0;padding:calc(82px + clamp(56px,8vw,104px)) 0 clamp(52px,6vw,84px);border:0;border-radius:0;background:linear-gradient(180deg,#05121B 0%,#07203A 100%);overflow:hidden}
+.hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-2px;height:85%;background:radial-gradient(ellipse 60% 70% at 50% 100%,#4B94FF 0%,#1F5FE0 34%,transparent 72%);pointer-events:none;animation:glowRise 1.6s var(--ease) backwards}
+.hero.phero{padding:calc(82px + clamp(40px,5vw,72px)) 0 clamp(40px,5vw,64px)}
+.hero.phero::after{height:62%}
+.hero.prod{text-align:left;background:radial-gradient(circle at 100% 0%,#9FE9FF 0%,#3B8BFF 12%,transparent 42%),linear-gradient(180deg,#05121B 0%,#07203A 100%)}
+.hero.prod::after{display:none}
+.hero.prod .row{justify-content:flex-start}
+.hero.prod h1{margin:0;max-width:none;font-size:clamp(40px,5vw,60px)}
+.hero.prod .pgrid{margin-top:28px}
+.hero .buyer{margin-top:36px}
+.tiles{margin-top:56px}
+.tile{transition:transform .3s var(--ease),border-color .3s,background .3s}
+.tile:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.3);background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
+/* featured */
+.feature{position:relative;overflow:hidden;margin-top:clamp(56px,8vw,96px);padding:clamp(56px,8vw,100px) 0;background:radial-gradient(circle at 100% 0%,#9FE9FF 0%,#3B8BFF 14%,transparent 48%),linear-gradient(135deg,#05121B 45%,#08284A)}
+.fgrid{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.ftext{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.ftext>p:not(.fine){font-size:18px;line-height:1.6;color:var(--ink2);max-width:30em}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:16px;font-weight:600}
+.ticks li{display:flex;gap:12px;align-items:center}.ticks li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#5AA2FF;box-shadow:0 0 12px #5AA2FF}
+.pricerow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.row .trialbar{flex-basis:100%}
+.lnk{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#BCD6FF;transition:color .2s}.lnk svg{transition:transform .3s var(--ease)}.lnk:hover{color:#fff;text-decoration:none}.lnk:hover svg{transform:translateX(4px)}
+.orbcol{flex:1 1 340px;min-width:0;display:flex;justify-content:center}
+.orbit{position:relative;width:340px;height:340px;flex:none}
+.orb{position:absolute;left:50px;top:50px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 68% 26%,#FFFFFF 0%,#A9CDFF 20%,#2F7DFF 52%,#06142A 100%);box-shadow:0 0 90px rgba(47,125,255,.5);animation:orbFloat 7s ease-in-out infinite;transition:filter .4s}
+.ring{--r:-24deg;position:absolute;left:0;top:110px;width:340px;height:120px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);transform:rotate(var(--r));animation:sway 9s ease-in-out infinite}
+.ring.r2{--r:38deg;border-color:rgba(255,255,255,.45);animation-duration:12s;animation-direction:reverse}
+.ol{position:absolute;font-size:13px;font-weight:700;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}.o1{left:6px;top:96px}.o2{right:0;top:64px}.o3{right:20px;bottom:40px}
+.orbit:hover .orb{filter:brightness(1.15)}
+@media (max-width:400px){.orbit{transform:scale(.84)}}
+/* chips + grid */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.chip{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:#D5E3F0;font:700 14px "Manrope",sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .15s}
+.chip:hover{border-color:#2A4F78;color:#fff}.chip:active{transform:scale(.95)}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,#F1F7FF,#BCD6FF);color:#06182B;border-color:transparent}
+.pcard.hid{display:none}
+.pcard.pop{animation:pop .45s var(--ease) backwards}
+a.pcard:active{transform:translateY(-2px) scale(.985)}
+/* steps, cards */
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
+.gcard{padding:28px;border-radius:26px;border:1px solid var(--edge);background:var(--card);transition:transform .35s var(--ease),border-color .3s}
+.gcard:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.26)}
+.gcard .num{display:block;font-weight:600;font-size:44px;line-height:1;color:#5AA2FF}
+.gcard h3{margin-top:14px;font-size:20px;font-weight:700}.gcard p{margin-top:10px;font-size:16px;line-height:1.6;color:var(--ink2)}
+.gcard p.lead2{margin-top:12px;font-size:18px;line-height:1.55;color:var(--ink)}
+.gcard a{color:#8FC0FF;text-decoration:underline}
+/* product */
+.media{background:radial-gradient(circle at 80% 0%,rgba(47,125,255,.33),transparent 55%),#071827;min-height:440px}
+.media .orb{left:auto;top:-60px;right:-60px;width:220px;height:220px;opacity:.9}
+.fw::before{display:none}
+.panel{transition:transform .4s var(--ease)}.media:hover .panel{transform:translateY(-4px)}
+/* cta + footer */
+.cta{margin-top:clamp(56px,8vw,96px);border:0;border-radius:0;padding:clamp(64px,8vw,104px) 0;display:block}
+.cta .ctn{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.cta p{font-size:17px;color:var(--ink2)}.cta .btn{margin-top:12px}
+.foot{margin-top:0;border-top:1px solid #12293F;padding:48px 0 0}
+.fcols{gap:40px 56px}
+.fbrand{max-width:360px;display:flex;flex-direction:column;gap:14px}
+.fcol .btn{color:#fff;align-self:flex-start;margin-top:6px}.fcol .btn:hover{color:#fff;transform:translateY(-2px)}
+.legalbar{margin-top:40px;padding:20px 0 28px}
+.word{display:none}
+/* motion: one load sequence, then hover and press feedback */
+.ld{animation:up .8s var(--ease) backwards;animation-delay:var(--d,0s)}
+.qa[open] p{animation:up .35s var(--ease) backwards}
+.qa summary{transition:color .2s}.qa summary:hover{color:#fff}.qa:hover{border-color:rgba(255,255,255,.24)}
+.btn.ghost:active,.pillbtn:active,.badge:active{transform:scale(.97)}
+.ltabs a,.toc a,.fcol a,.links a.l{transition:color .2s,background .2s,transform .2s}
+.ltabs a:hover{border-color:#2A4F78;color:#fff}.ltabs a:active{transform:scale(.98)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes navIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes glowRise{from{opacity:0;transform:translateY(60px) scaleX(.85)}to{opacity:1;transform:none}}
+@keyframes orbFloat{50%{transform:translateY(-10px);box-shadow:0 0 120px rgba(47,125,255,.65)}}
+@keyframes sway{50%{transform:rotate(calc(var(--r) + 6deg))}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.orb,.ring,.ld,.nav,.hero::after,.pcard.pop{animation:none!important}}
+@media (max-width:620px){.tiles{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:40px}.tile{padding:18px 10px}.tile b{font-size:24px}.tile span{font-size:12px}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <header class="nav" id="nav"><a class="logo" href="/" aria-label="Zenvy Studio home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA2FF"/><stop offset="1" stop-color="#1A4FD6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#zvg)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>zenvy</b><small>studio</small></span></a>
-<div class="links"><a class="l" href="/store/">Store</a><a class="l" href="/#how">How it works</a><a class="l" href="/help/">Support</a><a class="btn sm pale" href="/binsync/">Get BinSync</a></div>
+<div class="links"><a class="l" href="/store/">Store</a><a class="l" href="/#how">How it works</a><a class="l" href="/help/">Support</a><a class="btn sm ghost" href="/binsync/">Get BinSync</a></div>
 <button class="burger" id="burger" type="button" aria-label="Open menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg></button></header>
-<main id="main"><section class="hero phero"><span class="label">Legal</span><h1>Refund policy</h1></section><section class="sec" style="padding-top:40px"><div class="legal"><aside><nav class="ltabs" aria-label="Legal pages"><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/refund-policy/" class="on">Refund policy</a><a href="/license/">Licence agreement</a></nav><nav class="toc" aria-label="On this page"><b>On this page</b><a href="#what-this-covers">What this covers</a><a href="#paid-plugins">Paid plugins</a><a href="#not-refundable">Not refundable</a><a href="#how-it-works">How it works</a><a href="#before-you-ask">Before you ask</a></nav></aside><div class="prose"><p class="lead">Paid plugins can be refunded within 7 days. Nothing else is refundable.</p><p class="fine">Effective 29 November 2026</p><h2 id="what-this-covers">What this covers</h2><p>Refunds apply to <b>paid plugins only</b>. Every plugin comes with a 7-day free trial, so please try it before you buy.</p><h2 id="paid-plugins">Paid plugins</h2><p>If a paid plugin doesn&rsquo;t work for you, ask for a refund within <b>7 days</b> of purchase. Message us on <a data-discord href="#" rel="noopener">our Discord server</a> or by email at <a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a> with the email you bought with and, if you can, what went wrong so we can try to fix it.</p><h2 id="not-refundable">Not refundable</h2><ul><li>Paid assets, presets, MOGRTs and project files.</li><li>Free products of any kind.</li><li>Free trials, which cost nothing.</li><li>Requests made after 7 days.</li><li>Cases of key sharing, abuse or chargeback fraud.</li></ul><h2 id="how-it-works">How it works</h2><ul><li>We confirm the request, usually within 2 business days.</li><li>Refunds go back to the original payment method.</li><li>Banks can take 5 to 10 business days to show the money.</li><li>Your licence key is deactivated once a refund is issued.</li></ul><h2 id="before-you-ask">Before you ask</h2><p>Most problems are quick to fix. Ask in our Discord first and we&rsquo;ll try to solve it.</p></div></div></section></main>
-<footer class="foot"><div class="fcols"><div style="max-width:360px;display:flex;flex-direction:column;gap:16px"><span class="logo"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA2FF"/><stop offset="1" stop-color="#1A4FD6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#zvg)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>zenvy</b><small>studio</small></span></span>
-<p class="sub2" style="font-size:13px;line-height:1.6">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p>
-<a class="btn sm nd" data-discord href="#" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Join the Discord</a><p class="sub2" style="font-size:14px">Email: <a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a></p></div>
-<div style="display:flex;gap:clamp(32px,6vw,96px);flex-wrap:wrap"><div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/help/">Support</a></div>
-<div class="fcol"><b>Legal</b><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/refund-policy/">Refund policy</a><a href="/license/">Licence agreement</a></div></div></div>
-<div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div><div class="word fade" aria-hidden="true">zenvy</div></footer></div>
+<main id="main"><section class="hero phero"><div class="ctn"><span class="label ld">Legal</span><h1 class="ld" style="--d:.08s">Refund policy</h1></div></section><section class="sec" style="padding-top:40px"><div class="legal"><aside><nav class="ltabs" aria-label="Legal pages"><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/refund-policy/" class="on">Refund policy</a><a href="/license/">Licence agreement</a></nav><nav class="toc" aria-label="On this page"><b>On this page</b><a href="#what-this-covers">What this covers</a><a href="#paid-plugins">Paid plugins</a><a href="#not-refundable">Not refundable</a><a href="#how-it-works">How it works</a><a href="#before-you-ask">Before you ask</a></nav></aside><div class="prose"><p class="lead">Paid plugins can be refunded within 7 days. Nothing else is refundable.</p><p class="fine">Effective 29 November 2026</p><h2 id="what-this-covers">What this covers</h2><p>Refunds apply to <b>paid plugins only</b>. Every plugin comes with a 7-day free trial, so please try it before you buy.</p><h2 id="paid-plugins">Paid plugins</h2><p>If a paid plugin doesn&rsquo;t work for you, ask for a refund within <b>7 days</b> of purchase. Message us on <a data-discord href="#" rel="noopener">our Discord server</a> or by email at <a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a> with the email you bought with and, if you can, what went wrong so we can try to fix it.</p><h2 id="not-refundable">Not refundable</h2><ul><li>Paid assets, presets, MOGRTs and project files.</li><li>Free products of any kind.</li><li>Free trials, which cost nothing.</li><li>Requests made after 7 days.</li><li>Cases of key sharing, abuse or chargeback fraud.</li></ul><h2 id="how-it-works">How it works</h2><ul><li>We confirm the request, usually within 2 business days.</li><li>Refunds go back to the original payment method.</li><li>Banks can take 5 to 10 business days to show the money.</li><li>Your licence key is deactivated once a refund is issued.</li></ul><h2 id="before-you-ask">Before you ask</h2><p>Most problems are quick to fix. Ask in our Discord first and we&rsquo;ll try to solve it.</p></div></div></section></main>
+<footer class="foot"><div class="ctn"><div class="fcols">
+<div class="fbrand"><span class="logo"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA2FF"/><stop offset="1" stop-color="#1A4FD6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#zvg)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>zenvy</b><small>studio</small></span></span><p class="sub2">Tools and assets for Premiere Pro and After Effects editors.</p><p class="fine">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p></div>
+<div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/#how">How it works</a></div>
+<div class="fcol"><b>Help</b><a href="/help/">Support</a><a href="/refund-policy/">Refund policy</a><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/license/">Licence agreement</a></div>
+<div class="fcol"><b>Contact</b><a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a><a class="btn sm nd" data-discord href="#" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Join the Discord</a></div>
+</div><div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div></div></footer></div>
 <div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
 <script>document.documentElement.classList.add('js');window.ZV_FALLBACK={"binsync": ["$15", "\u20b9499"]};</script><script src="/app.js" defer></script></body></html>
