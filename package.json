@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/geist": "^5.3.0",
     "@fontsource/geist-mono": "^5.3.0",
-    "@fontsource/hanken-grotesk": "^5.3.0"
+    "@fontsource/hanken-grotesk": "^5.3.0",
+    "@fontsource/manrope": "^5.3.2"
   }
 }
