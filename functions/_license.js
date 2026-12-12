@@ -30,6 +30,14 @@ async function findTrial(env, key) {
   if (!t) t = await env.DB.prepare("SELECT * FROM trials WHERE token=?").bind(key.toUpperCase()).first();
   return t;
 }
+// Compares the whole string every time, so timing does not hint at how much of a guess was right.
+function isOwnerKey(env, key) {
+  const want = String(env.ADMIN_KEY || "").trim();
+  if (want.length < 24 || key.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ key.charCodeAt(i);
+  return diff === 0;
+}
 const trialOut = (t) => ({ ok: true, type: "trial", ends: t.ends, daysLeft: Math.max(0, Math.ceil((t.ends - Date.now()) / DAY)) });
 
 export async function licenseRoute(action, request, env) {
@@ -49,6 +57,12 @@ export async function licenseRoute(action, request, env) {
     const sig = nonce.length >= 16 ? await sign(env, { key: k, device, type, ends, nonce }) : null;
     return json({ ok: true, type, ...(ends ? { ends, daysLeft: Math.max(0, Math.ceil((ends - Date.now()) / DAY)) } : {}), ...extra, ...(sig || {}) });
   };
+
+  // ----- owner key: a private key for testing, set as the ADMIN_KEY secret in Cloudflare (never in code) -----
+  if (isOwnerKey(env, key)) {
+    if (action === "deactivate") return json({ ok: true });
+    return okOut(key, "paid", 0, { customer: "Owner" });
+  }
 
   const trial = /^TRIAL-/i.test(key) || (!key.includes("-") && key.length === 48) ? await findTrial(env, key) : null;
 
