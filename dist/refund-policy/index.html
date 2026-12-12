@@ -327,6 +327,29 @@ a.pcard:active{transform:translateY(-2px) scale(.985)}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.orb,.ring,.ld,.nav,.hero::after,.pcard.pop{animation:none!important}}
 @media (max-width:620px){.tiles{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:40px}.tile{padding:18px 10px}.tile b{font-size:24px}.tile span{font-size:12px}}
+/* ===== QA round 1: soft section edges, spacing ===== */
+.hero{background:linear-gradient(180deg,#05121B 0%,#07203A 55%,#05121B 100%)}
+.hero::after{-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 45%,transparent 100%);bottom:0;height:80%;background:radial-gradient(ellipse 55% 75% at 50% 92%,rgba(75,148,255,.95) 0%,rgba(31,95,224,.7) 32%,transparent 70%)}
+.hero.phero::after{height:70%}
+.hero.prod{background:radial-gradient(circle at 100% 0%,rgba(159,233,255,.9) 0%,rgba(59,139,255,.55) 14%,transparent 44%),linear-gradient(180deg,#05121B 0%,#07203A 55%,#05121B 100%)}
+.feature{margin-top:clamp(24px,4vw,56px);background:radial-gradient(ellipse 55% 70% at 92% 30%,rgba(90,170,255,.55) 0%,rgba(31,95,224,.3) 35%,transparent 70%),linear-gradient(180deg,#05121B 0%,#071C33 50%,#05121B 100%)}
+.cta{background:#05121B;position:relative;overflow:hidden}
+.cta::after{content:"";position:absolute;inset:auto -10% 0;height:75%;background:radial-gradient(ellipse 55% 80% at 50% 100%,rgba(75,148,255,.85) 0%,rgba(31,95,224,.5) 35%,transparent 70%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 60%);mask-image:linear-gradient(180deg,transparent,#000 60%);pointer-events:none}
+.cta .ctn{z-index:1}
+main>:last-child:not(.cta){margin-bottom:clamp(72px,9vw,120px)}
+#pp>:last-child{margin-bottom:clamp(72px,9vw,120px)}
+/* QA round 2: glows fade out instead of ending on a hard edge */
+.hero::after{height:88%;background:radial-gradient(ellipse 58% 80% at 50% 96%,#4B94FF 0%,#1F5FE0 34%,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 62%,transparent 100%)}
+.feature{background:transparent;isolation:isolate}
+.feature::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 50% 65% at 88% 45%,rgba(90,170,255,.6) 0%,rgba(31,95,224,.32) 38%,transparent 72%),linear-gradient(180deg,#05121B 0%,#071C33 50%,#05121B 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
+.cta::after{height:80%;bottom:8%;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 80%,#000 30%,transparent 72%);mask-image:radial-gradient(ellipse 60% 70% at 50% 80%,#000 30%,transparent 72%)}
+.cta::after{bottom:0;height:85%;-webkit-mask-image:radial-gradient(ellipse 55% 55% at 50% 62%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse 55% 55% at 50% 62%,#000 25%,transparent 75%)}
+.feature+.sec{padding-top:clamp(32px,4vw,56px)}
+.hero.prod+.sec,.hero.phero+.sec{padding-top:clamp(32px,4vw,56px)}
+.buy .row .btn{flex:0 0 auto}
+@media (max-width:620px){.feats{gap:10px}.feat{flex-direction:row;align-items:center;padding:18px 20px;gap:14px}.feat::before{flex:none;width:36px;height:36px;background-size:16px,auto}.feat h3{font-size:17px}.gcard{padding:22px}.gcard .num{font-size:36px}}
+.gcard a.btn{color:#fff;text-decoration:none}
+.hero h1,.hero p.sub,.h2,.cta h2,.cta p{text-wrap:balance}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
@@ -341,4 +364,4 @@ a.pcard:active{transform:translateY(-2px) scale(.985)}
 <div class="fcol"><b>Contact</b><a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a><a class="btn sm nd" data-discord href="#" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Join the Discord</a></div>
 </div><div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div></div></footer></div>
 <div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
-<script>document.documentElement.classList.add('js');window.ZV_FALLBACK={"binsync": ["$15", "\u20b9499"]};</script><script src="/app.js" defer></script></body></html>
+<script>document.documentElement.classList.add('js');window.ZV_FALLBACK={"binsync": ["$15", "\u20b9499"]};</script><script src="/app.js?v=d627110046" defer></script></body></html>

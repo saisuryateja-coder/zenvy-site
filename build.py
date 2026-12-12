@@ -7,6 +7,9 @@ warn = [k for k, v in C.items() if "YOUR" in str(v)]
 E = lambda s: html.escape(str(s))
 URL = "https://" + C["domain"]
 CSS = open(f"{R}/site.css").read()
+import hashlib
+JSV = hashlib.sha256(open(f"{R}/app.js","rb").read()).hexdigest()[:10]
+ADMV = hashlib.sha256(open(f"{R}/admin.js","rb").read()).hexdigest()[:10]
 DL = C["discord_url"] if "YOUR" not in C["discord_url"] else "#"
 TD = C["trial_days"]; RD = C["refund_days"]
 LIVE = "YOUR" not in C["buy_url"]
@@ -41,7 +44,7 @@ def page(path, title, desc, body, nav=""):
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <header class="nav" id="nav"><a class="logo" href="/" aria-label="Zenvy Studio home">{LOGO}<span><b>zenvy</b><small>studio</small></span></a>
-<div class="links"><a class="l{on('store')}" href="/store/">Store</a><a class="l{on('home')}" href="/#how">How it works</a><a class="l{on('help')}" href="/help/">Support</a><a class="btn sm ghost" href="/binsync/">Get BinSync</a></div>
+<div class="links"><a class="l{on('store')}" href="/store/">Store</a><a class="l" href="/#how">How it works</a><a class="l{on('help')}" href="/help/">Support</a><a class="btn sm ghost" href="/binsync/">Get BinSync</a></div>
 <button class="burger" id="burger" type="button" aria-label="Open menu">{ico('menu',20)}</button></header>
 <main id="main">{body}</main>
 <footer class="foot"><div class="ctn"><div class="fcols">
@@ -51,7 +54,7 @@ def page(path, title, desc, body, nav=""):
 <div class="fcol"><b>Contact</b><a href="mailto:{EM}">{EM}</a><a class="btn sm nd" data-discord href="{DL}" rel="noopener">{ico('chat',16)}Join the Discord</a></div>
 </div><div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div></div></footer></div>
 <div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
-<script>{JS}</script><script src="/app.js" defer></script></body></html>"""
+<script>{JS}</script><script src="/app.js?v={JSV}" defer></script></body></html>"""
 
 LEGAL = [("terms", "Terms of service"), ("privacy", "Privacy policy"), ("refund-policy", "Refund policy"), ("license", "Licence agreement")]
 def prose(title, sub, sections, key):
@@ -239,7 +242,7 @@ open(f"{D}/_headers", "w").write("""/*
 """)
 shutil.copy(f"{R}/app.js", f"{D}/app.js")
 os.makedirs(f"{D}/admin", exist_ok=True)
-open(f"{D}/admin/index.html", "w").write(ADMIN.replace("__CSS__", CSS))
+open(f"{D}/admin/index.html", "w").write(ADMIN.replace("__CSS__", CSS).replace('src="/admin/admin.js"', f'src="/admin/admin.js?v={ADMV}"'))
 shutil.copy(f"{R}/admin.js", f"{D}/admin/admin.js")
 print("built", len(pages), "pages")
 if warn: print("PLACEHOLDERS to fill in config.json:", ", ".join(warn))
