@@ -189,6 +189,56 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .frame404{position:relative;width:min(440px,100%);aspect-ratio:16/9;margin:40px auto 0;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:var(--card);box-shadow:0 0 70px rgba(47,125,255,.35)}
 .frame404::before,.frame404::after{content:"";position:absolute;background:rgba(255,255,255,.14)}.frame404::before{left:50%;top:0;bottom:0;width:1px}.frame404::after{top:50%;left:0;right:0;height:1px}
 .frame404 i{position:absolute;font:600 13px ui-monospace,Menlo,Consolas,monospace;font-style:normal;color:var(--ink3)}.frame404 .tc{left:18px;top:14px}.frame404 .nf{right:18px;bottom:14px;color:#BCD6FF;font-weight:700}
+/* ---- motion: page open ---- */
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes breathe{50%{opacity:.72;transform:scale(1.04)}}
+@keyframes orbfloat{50%{transform:translateY(-10px)}}
+.nav{animation:drop .7s var(--ease) both}
+.hero>*{animation:up .8s var(--ease) both}
+.hero>.badge,.hero>.label{animation-delay:.08s}
+.hero>h1{animation:none}
+.hero>.sub{animation-delay:.38s}
+.hero>.row{animation-delay:.5s}
+.hero>.frame404{animation-delay:.5s}
+.hero>.tiles{animation:none}
+.tiles .tile{animation:up .8s var(--ease) both}
+.tiles .tile:nth-child(1){animation-delay:.6s}.tiles .tile:nth-child(2){animation-delay:.68s}.tiles .tile:nth-child(3){animation-delay:.76s}.tiles .tile:nth-child(4){animation-delay:.84s}
+.back,.pgrid{animation:up .8s var(--ease) both}.pgrid{animation-delay:.12s}
+.hero::after{content:"";position:absolute;left:15%;right:15%;bottom:-38%;height:70%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(90,162,255,.35),transparent 70%);pointer-events:none;animation:fadein 1.4s .3s both,breathe 9s 1.7s ease-in-out infinite}
+.fw::before{animation:orbfloat 7s ease-in-out infinite}
+/* ---- motion: hover ---- */
+.tile{transition:transform .35s var(--ease),border-color .3s,background .3s}
+.tile:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.26)}
+.pcard .pb h3{transition:color .25s}a.pcard:hover .pb h3{color:#BCD6FF}
+.go{transition:box-shadow .25s,filter .2s}a.pcard:hover .go{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(31,95,224,.5)}
+.qa summary{transition:background .2s}.qa summary:hover{background:rgba(90,162,255,.06)}
+.qa summary:hover .pl{background:rgba(90,162,255,.3)}
+.ltabs a{transition:background .2s,border-color .2s,transform .2s}.ltabs a:not(.on):hover{background:#102A44;border-color:#2A4F78;transform:translateX(3px)}
+.toc a{transition:color .2s,transform .2s}.toc a:hover{transform:translateX(3px)}
+.badge:hover .ar{transform:translateX(2px)}.badge .ar{transition:transform .25s var(--ease)}
+.btn.pale:hover,.btn.ghost:hover{transform:translateY(-2px)}
+.pillbtn{transition:background .2s,transform .2s}.pillbtn:hover{transform:translateX(-2px)}
+.logo{transition:opacity .2s}
+.feat,.step{transition:transform .35s var(--ease),border-color .3s}.feat:hover,.step:hover{border-color:rgba(255,255,255,.26)}
+/* ---- motion: click ---- */
+.btn:active,.btn.pale:active,.btn.ghost:active{transform:scale(.96);transition-duration:.08s}
+a.pcard:active{transform:translateY(-2px) scale(.99);transition-duration:.1s}
+.pillbtn:active,.ltabs a:active,.links a.l:active,.badge:active,.tile:active{transform:scale(.97);transition-duration:.08s}
+.qa summary:active{background:rgba(90,162,255,.1)}
+/* ---- motion: FAQ opening, fields, media ---- */
+.qa[open] p{animation:up .4s var(--ease) both}
+.field{transition:border-color .2s,box-shadow .2s,background .2s}.field:hover{border-color:#2A4F78}
+.vid,.media{transition:border-color .3s,box-shadow .4s}.vid:hover,.media:hover{border-color:#2A4F78;box-shadow:0 20px 50px rgba(31,95,224,.18)}
+.price,.big{animation:fadein .5s .2s both}
+.keybox,.buyer{animation:up .5s var(--ease) both}
+/* hover lift via translate so it is not slowed by the scroll-reveal transition */
+a.pcard,.feat,.step,.tile{transition-property:opacity,transform,translate,box-shadow,border-color,background;}
+.js a.pcard.rv.in,.js .feat.rv.in,.js .step.rv.in{transition:opacity .7s var(--ease),transform .7s var(--ease),translate .3s var(--ease),box-shadow .35s,border-color .3s;transition-delay:0s}
+a.pcard:hover{transform:none;translate:0 -5px}.feat:hover,.step:hover{transform:none;translate:0 -4px}
+a.pcard:active{transform:scale(.99);translate:0 -2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-delay:0s!important;transition-delay:0s!important}.hero::after,.fw::before{animation:none!important}a.pcard:hover,.feat:hover,.step:hover,.tile:hover{translate:none;transform:none}}
 
 body{padding:0}.adm{max-width:1000px;margin:0 auto;padding:32px 20px 96px;display:flex;flex-direction:column;gap:28px}
 .adm h1{font-size:40px;font-weight:600;letter-spacing:-.04em}.adm h2{font-size:24px;font-weight:600;letter-spacing:-.03em}
