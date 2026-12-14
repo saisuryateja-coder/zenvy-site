@@ -118,7 +118,7 @@ def product_page(p):
     feats = "".join(f'<div class="feat rv" style="--d:{i*90}ms"><h3>{E(f)}</h3></div>' for i, f in enumerate(p["features"]))
     return page(p["id"], f'{p["name"]} · Premiere Pro folder sync plugin', f'{p["tagline"]} One-time payment, {TD}-day free trial, 2 computers per licence.', f"""
 <section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/">{ico('back',14)}Back to the store</a>
-<div class="pgrid"><div class="media ld" style="--d:.1s"><div class="orb" aria-hidden="true"></div>{panel()}</div>
+<div class="pgrid"><div class="media ld" style="--d:.1s;padding:0"><video class="hloop" autoplay muted loop playsinline preload="auto" poster="/binsync-loop-3d-poster.jpg" aria-label="BinSync animation: downloads become Premiere bins"><source src="/binsync-loop-3d.mp4" type="video/mp4"></video></div>
 <div class="buy"><div class="ld" style="--d:.16s"><span class="pill">{E(p["type"])}</span></div><h1 class="ld" style="--d:.22s">{E(p["name"])}</h1><p class="sub2 ld" style="--d:.28s;font-size:18px">{E(p["desc"])}</p>
 <div class="pricerow ld" style="--d:.34s"><span class="big" data-price="{p["id"]}">&nbsp;</span><span class="sub2">one-time payment</span></div>
 <div class="row ld" style="--d:.4s" data-product="{p["id"]}">{buybtn}</div>
@@ -205,7 +205,7 @@ ADMIN = open(f"{R}/admin.html").read()
 os.makedirs(D, exist_ok=True)
 for f in os.listdir(D):
     p = f"{D}/{f}"
-    if f in ("binsync-explainer-1080p60.mp4", "binsync-explainer-poster.jpg", "binsync-explainer.mp4", "binsync-poster.jpg", "binsync-loop.mp4", "binsync-loop-poster.jpg"): continue
+    if f in ("binsync-loop-3d.mp4", "binsync-loop-3d-poster.jpg", "binsync-explainer-1080p60.mp4", "binsync-explainer-poster.jpg", "binsync-explainer.mp4", "binsync-poster.jpg", "binsync-loop.mp4", "binsync-loop-poster.jpg"): continue
     shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 os.makedirs(f"{D}/fonts")
 for k, v in pages.items():

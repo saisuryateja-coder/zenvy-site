@@ -358,6 +358,8 @@ main>:last-child:not(.cta){margin-bottom:clamp(72px,9vw,120px)}
 .sold.sm{margin:0 0 12px;font-size:12.5px;color:#9aa6cc}
 @keyframes soldp{0%{box-shadow:0 0 0 0 rgba(74,222,128,.5)}80%,100%{box-shadow:0 0 0 7px rgba(74,222,128,0)}}
 @media (prefers-reduced-motion:reduce){.sold .sdot{animation:none}}
+
+.media .hloop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
@@ -366,7 +368,7 @@ main>:last-child:not(.cta){margin-bottom:clamp(72px,9vw,120px)}
 <button class="burger" id="burger" type="button" aria-label="Open menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg></button></header>
 <main id="main">
 <section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the store</a>
-<div class="pgrid"><div class="media ld" style="--d:.1s"><div class="orb" aria-hidden="true"></div><div class="panel" aria-label="BinSync panel preview"><div class="top"><span><span style="font-weight:300">Bin</span><b>Sync</b></span><span class="st"><i></i>Synced</span></div><div class="cnt"><b id="pcnt">248</b><span>files in sync</span></div><div class="fr"><span>Footage</span><span>/Project/Footage · 186</span></div><div class="fr"><span>SFX</span><span>/Project/SFX · 41</span></div><div class="fr"><span>Music</span><span>/Project/Music · 21</span></div><div class="act" id="pact"><div class="arow old">interview_b02.mov → Footage</div></div></div></div>
+<div class="pgrid"><div class="media ld" style="--d:.1s;padding:0"><video class="hloop" autoplay muted loop playsinline preload="auto" poster="/binsync-loop-3d-poster.jpg" aria-label="BinSync animation: downloads become Premiere bins"><source src="/binsync-loop-3d.mp4" type="video/mp4"></video></div>
 <div class="buy"><div class="ld" style="--d:.16s"><span class="pill">Plugin</span></div><h1 class="ld" style="--d:.22s">BinSync</h1><p class="sub2 ld" style="--d:.28s;font-size:18px">Keeps your Premiere Pro bins in step with the folders on your disk, so your project always matches your files. Drop a file in a folder and it shows up in the bin.</p>
 <div class="pricerow ld" style="--d:.34s"><span class="big" data-price="binsync">&nbsp;</span><span class="sub2">one-time payment</span></div>
 <div class="row ld" style="--d:.4s" data-product="binsync"><span class="btn off" aria-disabled="true">Buy BinSync</span></div>
