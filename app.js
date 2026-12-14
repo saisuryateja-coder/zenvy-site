@@ -243,7 +243,7 @@
     function go(k, err) {
       box.querySelector("button") && (box.querySelector("button").disabled = true);
       post("/api/buyer", { key: k, product: prod }).then(function (r) {
-        var f = r.files[0];
+        var f = r.pack ? { url: r.pack, name: r.product + " - Your Copy.zip" } : r.files[0];
         box.innerHTML = '<p class="sub2" style="font-size:18px;color:inherit"><b>Your download has started.</b></p><p class="sub2">If it didn’t start, <a href="' + esc(safe(f.url)) + '">click here to download ' + esc(r.product) + "</a>. You can also find the plugin file in your purchase email.</p>" +
           '<div class="keybox" style="margin-top:18px"><span>Your licence key</span><code>' + esc(k) + "</code><small>Paste it into " + esc(r.product) + " when you open it in Premiere Pro.</small></div>";
         setTimeout(function () { location.href = f.url; }, 400);

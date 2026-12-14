@@ -83,7 +83,7 @@ export async function onRequest({ request, env, params }) {
       const tok = "B" + randHex(16);
       await env.DB.prepare("INSERT INTO buyer_dl (token,key,product,ends) VALUES (?,?,?,?)").bind(tok, key, p.id, Date.now() + 30 * 60000).run();
       const files = JSON.parse(p.files || "[]");
-      return json({ product: p.name, files: files.map((f, i) => ({ name: f.name, url: `/dl/${p.id}/${i}?b=${tok}` })) });
+      return json({ product: p.name, pack: `/dl/${p.id}/pack?b=${tok}`, files: files.map((f, i) => ({ name: f.name, url: `/dl/${p.id}/${i}?b=${tok}` })) });
     }
     if (a === "trial" && b === "status" && method === "GET") {
       const tok = new URL(request.url).searchParams.get("token") || "";
@@ -111,7 +111,8 @@ export async function onRequest({ request, env, params }) {
       if (b === "products" && !c && method === "GET") {
         const { results } = await env.DB.prepare("SELECT * FROM products ORDER BY sort, created").all();
         const sm = await soldMap(env);
-        return json({ products: results.map((r) => Object.assign(adminProduct(r), { sold: sm[r.id] || 0 })) });
+        const ex = {}; try { const q = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'extras:%'").all(); for (const r of q.results) ex[r.k.slice(7)] = JSON.parse(r.v); } catch (e) {}
+        return json({ products: results.map((r) => Object.assign(adminProduct(r), { sold: sm[r.id] || 0, extras: ex[r.id] || [] })) });
       }
       if (b === "products" && c && method === "PUT") {
         const d = await request.json().catch(() => null);
@@ -142,6 +143,8 @@ export async function onRequest({ request, env, params }) {
           okKey(d.cover, "pub/"), okKey(d.video, "pub/"), JSON.stringify(files), buyUrl, sort, existing ? existing.created : Date.now()).run();
         const sold = Math.max(0, Math.min(10000000, Math.floor(Number(d.sold) || 0)));
         await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("sold:" + id, String(sold)).run();
+        const extras = (Array.isArray(d.extras) ? d.extras : []).filter((f) => f && okKey(f.key, "extras/")).slice(0, 10).map((f) => ({ key: f.key, name: clip(f.name, 120), size: Number(f.size) || 0 }));
+        await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("extras:" + id, JSON.stringify(extras)).run();
         return json({ ok: true, id });
       }
       if (b === "products" && c && method === "DELETE") {
@@ -173,6 +176,32 @@ export async function onRequest({ request, env, params }) {
         if (v && !/^https:\/\//.test(v)) return json({ error: "The link must start with https://" }, 400);
         await env.DB.prepare("INSERT INTO settings (k,v) VALUES ('discord',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(v).run();
         return json({ ok: true });
+      }
+      // Big buyer extras (videos): R2 multipart upload in 50 MB parts.
+      if (b === "mpu" && method === "POST") {
+        const u = new URL(request.url), step = u.searchParams.get("step");
+        if (step === "start") {
+          const name = clip(u.searchParams.get("name") || "file", 120).replace(/[^\w.\- ]/g, "_");
+          const ext = (name.match(/\.[A-Za-z0-9]{1,8}$/) || [""])[0];
+          const key = "extras/" + randHex(12) + ext;
+          const up = await env.BUCKET.createMultipartUpload(key, { httpMetadata: { contentType: "application/octet-stream" } });
+          return json({ key, uploadId: up.uploadId, name });
+        }
+        const key = u.searchParams.get("key") || "", uploadId = u.searchParams.get("uploadId") || "";
+        if (!key.startsWith("extras/") || !uploadId) return json({ error: "Bad upload" }, 400);
+        const up = env.BUCKET.resumeMultipartUpload(key, uploadId);
+        if (step === "part") {
+          const n = Number(u.searchParams.get("n"));
+          if (!(n >= 1 && n <= 200)) return json({ error: "Bad part" }, 400);
+          const part = await up.uploadPart(n, request.body);
+          return json({ partNumber: part.partNumber, etag: part.etag });
+        }
+        if (step === "done") {
+          const d = await request.json().catch(() => ({}));
+          await up.complete(Array.isArray(d.parts) ? d.parts : []);
+          return json({ ok: true });
+        }
+        return json({ error: "Bad step" }, 400);
       }
       if (b === "upload" && method === "POST") {
         const u = new URL(request.url);

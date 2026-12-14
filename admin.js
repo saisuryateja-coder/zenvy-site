@@ -48,10 +48,28 @@
       '<label class="lab" id="buyrow">Checkout link (from Dodo; leave empty until it exists)<input class="field" id="f_buy" placeholder="https://…" value="' + esc(p.buyUrl) + '"></label>' +
       '<div class="g2"><label class="lab">Cover image<input type="file" id="u_cover" accept="image/*"><small id="s_cover" class="sub2">' + (p.cover ? "Uploaded" : "None") + '</small></label><label class="lab">Preview video (under 95 MB)<input type="file" id="u_video" accept="video/*"><small id="s_video" class="sub2">' + (p.video ? "Uploaded" : "None") + '</small></label></div>' +
       '<label class="lab">Product file(s): the download (under 95 MB each)<input type="file" id="u_file"><small id="s_file" class="sub2"></small></label><div id="flist"></div>' +
+      '<label class="lab">Buyer extras: videos and files added to the buyer\'s zip (any size; trial users don\'t get these)<input type="file" id="u_extra"><small id="s_extra" class="sub2"></small></label><div id="xlist"></div>' +
       '<label class="lab">Status<select class="field" id="f_status">' + opt("draft", p.status) + opt("live", p.status) + '</select></label><div class="err" id="ferr"></div>' +
       '<div style="display:flex;gap:10px"><button class="btn" id="save">Save product</button><button class="btn ghost" id="cancel">Cancel</button></div>';
     var fl = function () { d.getElementById("flist").innerHTML = editing.files.map(function (f, i) { return '<div class="dl"><span>' + esc(f.name) + '</span><button type="button" class="btn sm2 ghost" data-rm="' + i + '">Remove</button></div>'; }).join(""); [].forEach.call(d.querySelectorAll("[data-rm]"), function (x) { x.onclick = function () { editing.files.splice(+x.getAttribute("data-rm"), 1); fl(); }; }); };
     fl();
+    editing.extras = (p.extras || []).slice();
+    var xl = function () { d.getElementById("xlist").innerHTML = editing.extras.map(function (f, i) { return '<div class="dl"><span>' + esc(f.name) + (f.size ? " · " + Math.round(f.size / 1048576) + " MB" : "") + '</span><button type="button" class="btn sm2 ghost" data-xrm="' + i + '">Remove</button></div>'; }).join(""); [].forEach.call(d.querySelectorAll("[data-xrm]"), function (x) { x.onclick = function () { editing.extras.splice(+x.getAttribute("data-xrm"), 1); xl(); }; }); };
+    xl();
+    d.getElementById("u_extra").onchange = function (e) {
+      var f = e.target.files[0]; if (!f) return; var s = d.getElementById("s_extra"), PART = 50 * 1048576;
+      var call = function (q, body, ct) { return fetch("/api/admin/mpu?" + q, { method: "POST", headers: { "content-type": ct || "application/octet-stream" }, body: body }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Upload failed"); return j; }); }); };
+      s.textContent = "Starting upload of " + f.name + "…";
+      call("step=start&name=" + encodeURIComponent(f.name), "").then(function (st) {
+        var n = Math.ceil(f.size / PART) || 1, parts = [], i = 0;
+        var next = function () {
+          if (i >= n) return call("step=done&key=" + encodeURIComponent(st.key) + "&uploadId=" + encodeURIComponent(st.uploadId), JSON.stringify({ parts: parts }), "application/json");
+          var k = i + 1; s.textContent = "Uploading " + f.name + ": part " + k + " of " + n + "…";
+          return call("step=part&n=" + k + "&key=" + encodeURIComponent(st.key) + "&uploadId=" + encodeURIComponent(st.uploadId), f.slice(i * PART, (i + 1) * PART)).then(function (pt) { parts.push(pt); i++; return next(); });
+        };
+        return next().then(function () { editing.extras.push({ key: st.key, name: f.name, size: f.size }); xl(); s.textContent = "Uploaded: " + f.name + ". Click Save product to keep it."; });
+      }).catch(function (er) { s.textContent = "Upload failed: " + er.message; });
+    };
     var fr = d.getElementById("f_free"), sync = function () { d.getElementById("prices").classList.toggle("hide", fr.checked); d.getElementById("buyrow").classList.toggle("hide", fr.checked); };
     fr.onchange = sync; sync();
     function up(inputId, kind, statusId, done) {
@@ -66,7 +84,7 @@
     d.getElementById("cancel").onclick = function () { b.classList.add("hide"); };
     d.getElementById("save").onclick = function () {
       var v = function (i) { return d.getElementById(i).value; };
-      var body = { name: v("f_name"), type: v("f_type"), tagline: v("f_tag"), desc: v("f_desc"), features: v("f_feat").split("\n"), compat: v("f_compat"), licence: v("f_lic"), free: fr.checked, usd: v("f_usd"), inr: v("f_inr"), buyUrl: v("f_buy"), sold: v("f_sold"), status: v("f_status"), cover: editing.cover, video: editing.video, files: editing.files };
+      var body = { name: v("f_name"), type: v("f_type"), tagline: v("f_tag"), desc: v("f_desc"), features: v("f_feat").split("\n"), compat: v("f_compat"), licence: v("f_lic"), free: fr.checked, usd: v("f_usd"), inr: v("f_inr"), buyUrl: v("f_buy"), sold: v("f_sold"), extras: editing.extras, status: v("f_status"), cover: editing.cover, video: editing.video, files: editing.files };
       put("products/" + p.id, "PUT", body).then(function () { toast("Saved"); load(); }).catch(function (e) { d.getElementById("ferr").textContent = e.message; });
     };
     b.scrollIntoView({ behavior: "smooth" });
