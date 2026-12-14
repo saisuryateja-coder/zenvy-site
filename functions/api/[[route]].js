@@ -6,6 +6,9 @@ const TYPES = ["Plugin", "Presets", "MOGRT", "Project file"];
 const MAX_UPLOAD = 95 * 1024 * 1024; // Cloudflare request body limit is 100 MB
 const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
 
+
+const soldMap = async (env) => { const m = {}; try { const { results } = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'sold:%'").all(); for (const r of results) m[r.k.slice(5)] = Number(r.v) || 0; } catch (e) {} return m; };
+const withSold = (o, m, r) => { if (!r.free && m[r.id] > 0) o.sold = m[r.id]; return o; };
 export async function onRequest({ request, env, params }) {
   const route = [].concat(params.route || []);
   const method = request.method;
@@ -26,11 +29,12 @@ export async function onRequest({ request, env, params }) {
     }
     if (a === "products" && !b && method === "GET") {
       const { results } = await env.DB.prepare("SELECT * FROM products WHERE status='live' ORDER BY sort, created").all();
-      return json({ products: results.map((r) => publicProduct(r, india)) });
+      const sm = await soldMap(env);
+      return json({ products: results.map((r) => withSold(publicProduct(r, india), sm, r)) });
     }
     if (a === "products" && b && method === "GET") {
       const r = await env.DB.prepare("SELECT * FROM products WHERE id=? AND status='live'").bind(b).first();
-      return r ? json({ product: publicProduct(r, india) }) : json({ error: "Not found" }, 404);
+      return r ? json({ product: withSold(publicProduct(r, india), await soldMap(env), r) }) : json({ error: "Not found" }, 404);
     }
     if (a === "trial" && !b && method === "POST") {
       const body = await request.json().catch(() => ({}));
@@ -106,7 +110,8 @@ export async function onRequest({ request, env, params }) {
       if (b === "whoami") return json({ email: me });
       if (b === "products" && !c && method === "GET") {
         const { results } = await env.DB.prepare("SELECT * FROM products ORDER BY sort, created").all();
-        return json({ products: results.map(adminProduct) });
+        const sm = await soldMap(env);
+        return json({ products: results.map((r) => Object.assign(adminProduct(r), { sold: sm[r.id] || 0 })) });
       }
       if (b === "products" && c && method === "PUT") {
         const d = await request.json().catch(() => null);
@@ -135,6 +140,8 @@ export async function onRequest({ request, env, params }) {
           "ON CONFLICT(id) DO UPDATE SET name=excluded.name,type=excluded.type,tagline=excluded.tagline,descr=excluded.descr,features=excluded.features,compat=excluded.compat,licence=excluded.licence,free=excluded.free,usd=excluded.usd,inr=excluded.inr,status=excluded.status,cover=excluded.cover,video=excluded.video,files=excluded.files,buy_url=excluded.buy_url"
         ).bind(id, name, type, clip(d.tagline, 160), clip(d.desc, 2000), JSON.stringify(features), clip(d.compat, 120), clip(d.licence, 120), free, usd, inr, status,
           okKey(d.cover, "pub/"), okKey(d.video, "pub/"), JSON.stringify(files), buyUrl, sort, existing ? existing.created : Date.now()).run();
+        const sold = Math.max(0, Math.min(10000000, Math.floor(Number(d.sold) || 0)));
+        await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("sold:" + id, String(sold)).run();
         return json({ ok: true, id });
       }
       if (b === "products" && c && method === "DELETE") {
