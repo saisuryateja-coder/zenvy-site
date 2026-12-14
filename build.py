@@ -205,7 +205,7 @@ ADMIN = open(f"{R}/admin.html").read()
 os.makedirs(D, exist_ok=True)
 for f in os.listdir(D):
     p = f"{D}/{f}"
-    if f in ("binsync-explainer.mp4", "binsync-poster.jpg", "binsync-loop.mp4", "binsync-loop-poster.jpg"): continue
+    if f in ("binsync-explainer-1080p60.mp4", "binsync-explainer-poster.jpg", "binsync-explainer.mp4", "binsync-poster.jpg", "binsync-loop.mp4", "binsync-loop-poster.jpg"): continue
     shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 os.makedirs(f"{D}/fonts")
 for k, v in pages.items():
