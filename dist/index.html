@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zenvy Studio · Tools for Premiere Pro and After Effects editors</title><meta name="description" content="Plugins, presets, MOGRTs and project files for Premiere Pro and After Effects editors. One-time payment, 7-day free trial on plugins.">
 <link rel="canonical" href="https://zenvystudio.com/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="Zenvy Studio · Tools for Premiere Pro and After Effects editors"><meta property="og:description" content="Plugins, presets, MOGRTs and project files for Premiere Pro and After Effects editors. One-time payment, 7-day free trial on plugins."><meta property="og:image" content="https://zenvystudio.com/binsync-poster.jpg"><meta name="theme-color" content="#05121B">
+<meta property="og:title" content="Zenvy Studio · Tools for Premiere Pro and After Effects editors"><meta property="og:description" content="Plugins, presets, MOGRTs and project files for Premiere Pro and After Effects editors. One-time payment, 7-day free trial on plugins."><meta property="og:image" content="https://zenvystudio.com/binsync-explainer-poster.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://zenvystudio.com/"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://zenvystudio.com/#org", "name": "Zenvy Studio", "url": "https://zenvystudio.com/", "logo": "https://zenvystudio.com/favicon.svg", "email": "hellozenvystudios@gmail.com"}, {"@type": "WebSite", "name": "Zenvy Studio", "url": "https://zenvystudio.com/", "publisher": {"@id": "https://zenvystudio.com/#org"}}]}</script><meta name="theme-color" content="#05121B">
 <link rel="preload" href="/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Manrope";font-weight:400;font-display:swap;src:url(/fonts/manrope-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Manrope";font-weight:500;font-display:swap;src:url(/fonts/manrope-latin-500-normal.woff2) format("woff2")}
@@ -362,11 +362,23 @@ main>:last-child:not(.cta){margin-bottom:clamp(72px,9vw,120px)}
 .media .hloop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 
 .bar2{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;max-width:420px;margin-top:18px}.bar2 i{display:block;height:4px;width:35%;border-radius:2px;background:#5aa0ff;animation:bar2 1.2s ease-in-out infinite}@keyframes bar2{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}@media (prefers-reduced-motion:reduce){.bar2 i{animation:none;width:100%}}
+
+/* SEO additions */
+h1 .h1sub{display:block;font-size:.36em;font-weight:500;letter-spacing:0;line-height:1.3;margin-top:10px;color:var(--mut,#9fb0c8)}
+.guide{max-width:760px;margin:0 auto;font-size:18px;line-height:1.75}
+.guide h2{font-size:28px;margin:44px 0 14px;line-height:1.25}
+.guide p,.guide li{color:#c9d4e6}.guide ol,.guide ul{padding-left:22px;margin:10px 0 18px}.guide li{margin:6px 0}
+.guide code{font-size:.9em;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.07)}
+.guide a{color:#8fc0ff;text-decoration:underline}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.gcard{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid rgba(140,180,255,.18);border-radius:16px;background:rgba(20,40,70,.35);transition:border-color .2s,transform .2s}
+.gcard:hover{border-color:rgba(140,180,255,.45);transform:translateY(-2px)}
+.gcard b{font-size:20px;line-height:1.3}.gcard span{color:#9fb0c8;font-size:15px;line-height:1.5}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <header class="nav" id="nav"><a class="logo" href="/" aria-label="Zenvy Studio home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA2FF"/><stop offset="1" stop-color="#1A4FD6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#zvg)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>zenvy</b><small>studio</small></span></a>
-<div class="links"><a class="l" href="/store/">Store</a><a class="l" href="/#how">How it works</a><a class="l" href="/help/">Support</a><a class="btn sm ghost" href="/binsync/">Get BinSync</a></div>
+<div class="links"><a class="l" href="/store/">Store</a><a class="l" href="/#how">How it works</a><a class="l" href="/guides/">Guides</a><a class="l" href="/help/">Support</a><a class="btn sm ghost" href="/binsync/">Get BinSync</a></div>
 <button class="burger" id="burger" type="button" aria-label="Open menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg></button></header>
 <main id="main">
 <section class="hero"><div class="ctn"><a class="badge ld" href="/binsync/"><em>New</em>BinSync for Premiere Pro<span class="ar"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
@@ -384,9 +396,9 @@ main>:last-child:not(.cta){margin-bottom:clamp(72px,9vw,120px)}
 <section class="cta"><div class="ctn"><h2 class="rv">Try BinSync free for 7 days.</h2><p class="rv" style="--d:80ms">Paid plugins come with a 7-day refund.</p><a class="btn ghost rv" style="--d:160ms" href="/binsync/">Get BinSync</a></div></section></main>
 <footer class="foot"><div class="ctn"><div class="fcols">
 <div class="fbrand"><span class="logo"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA2FF"/><stop offset="1" stop-color="#1A4FD6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#zvg)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>zenvy</b><small>studio</small></span></span><p class="sub2">Tools and assets for Premiere Pro and After Effects editors.</p><p class="fine">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p></div>
-<div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/#how">How it works</a></div>
+<div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/#how">How it works</a><a href="/guides/">Guides</a></div>
 <div class="fcol"><b>Help</b><a href="/help/">Support</a><a href="/refund-policy/">Refund policy</a><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/license/">Licence agreement</a></div>
 <div class="fcol"><b>Contact</b><a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a><a class="btn sm nd" data-discord href="#" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Join the Discord</a></div>
 </div><div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div></div></footer></div>
-<div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
+<div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/guides/">Guides</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
 <script>document.documentElement.classList.add('js');window.ZV_FALLBACK={"binsync": ["$15", "\u20b9299"]};</script><script src="/app.js?v=7ab674ea21" defer></script></body></html>

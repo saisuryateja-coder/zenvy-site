@@ -28,32 +28,33 @@ LOGO = '<svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs
 FB = json.dumps({p["id"]: [p["usd"], p["inr"]] for p in PR})
 JS = "document.documentElement.classList.add('js');window.ZV_FALLBACK=" + FB + ";"
 
-def page(path, title, desc, body, nav=""):
+def page(path, title, desc, body, nav="", head="", ogimg=None, ogtype="website"):
     canon = URL + ("/" if path in ("", "404") else f"/{path}/")
     t = title if path == "" else f"{title} · Zenvy Studio"
     dsc = html.unescape(re.sub("<[^>]+>", "", desc))
     on = lambda k: " on" if nav == k else ""
+    if path == "": head += ld({"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": URL + "/#org", "name": "Zenvy Studio", "url": URL + "/", "logo": URL + "/favicon.svg", "email": EM}, {"@type": "WebSite", "name": "Zenvy Studio", "url": URL + "/", "publisher": {"@id": URL + "/#org"}}]})
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(t)}</title><meta name="description" content="{E(dsc)}">
 <link rel="canonical" href="{canon}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="{E(t)}"><meta property="og:description" content="{E(dsc)}"><meta property="og:image" content="{URL}/binsync-poster.jpg"><meta name="theme-color" content="#05121B">
+<meta property="og:title" content="{E(t)}"><meta property="og:description" content="{E(dsc)}"><meta property="og:image" content="{URL}{ogimg or "/binsync-explainer-poster.jpg"}"><meta property="og:type" content="{ogtype}"><meta property="og:url" content="{canon}"><meta name="twitter:card" content="summary_large_image">{head}<meta name="theme-color" content="#05121B">
 <link rel="preload" href="/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <header class="nav" id="nav"><a class="logo" href="/" aria-label="Zenvy Studio home">{LOGO}<span><b>zenvy</b><small>studio</small></span></a>
-<div class="links"><a class="l{on('store')}" href="/store/">Store</a><a class="l" href="/#how">How it works</a><a class="l{on('help')}" href="/help/">Support</a><a class="btn sm ghost" href="/binsync/">Get BinSync</a></div>
+<div class="links"><a class="l{on('store')}" href="/store/">Store</a><a class="l" href="/#how">How it works</a><a class="l{on('guides')}" href="/guides/">Guides</a><a class="l{on('help')}" href="/help/">Support</a><a class="btn sm ghost" href="/binsync/">Get BinSync</a></div>
 <button class="burger" id="burger" type="button" aria-label="Open menu">{ico('menu',20)}</button></header>
 <main id="main">{body}</main>
 <footer class="foot"><div class="ctn"><div class="fcols">
 <div class="fbrand"><span class="logo">{LOGO}<span><b>zenvy</b><small>studio</small></span></span><p class="sub2">Tools and assets for Premiere Pro and After Effects editors.</p><p class="fine">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p></div>
-<div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/#how">How it works</a></div>
+<div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/#how">How it works</a><a href="/guides/">Guides</a></div>
 <div class="fcol"><b>Help</b><a href="/help/">Support</a><a href="/refund-policy/">Refund policy</a><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/license/">Licence agreement</a></div>
 <div class="fcol"><b>Contact</b><a href="mailto:{EM}">{EM}</a><a class="btn sm nd" data-discord href="{DL}" rel="noopener">{ico('chat',16)}Join the Discord</a></div>
 </div><div class="legalbar">© 2026 Zenvy Studio, an independent creator.</div></div></footer></div>
-<div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
+<div class="drawer" id="drawer"><nav aria-label="Menu"><a href="/">Home</a><a href="/store/">Store</a><a href="/#how">How it works</a><a href="/guides/">Guides</a><a href="/help/">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></nav></div>
 <script>{JS}</script><script src="/app.js?v={JSV}" defer></script></body></html>"""
 
 LEGAL = [("terms", "Terms of service"), ("privacy", "Privacy policy"), ("refund-policy", "Refund policy"), ("license", "Licence agreement")]
@@ -81,6 +82,16 @@ FAQ = [("What happens after the 7-day trial?", "The plugin pauses after 7 days. 
  ("Which prices will I see?", "Visitors in India see the price in rupees (₹). Everyone else sees dollars ($). There is only ever one price shown to you."),
  ("Where do I get help?", "Join the Discord server. Questions get answered by the person who built the tools.")]
 def faq(items): return '<div class="faq">' + "".join(f'<details class="qa rv" style="--d:{i*60}ms"><summary><span>{q}</span><span class="pl">{ico("plus",16)}</span></summary><p>{a}</p></details>' for i, (q, a) in enumerate(items)) + '</div>'
+
+
+import json as _json
+def ld(obj): return '<script type="application/ld+json">' + _json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + '</script>'
+_strip = lambda h: html.unescape(re.sub("<[^>]+>", "", h))
+PFAQ = [("Does BinSync import files automatically?", "Yes. BinSync watches the folders you choose. When a new file lands in one of them, it is imported into the matching bin in your Premiere Pro project within seconds. There is no Sync button to press."),
+ ("Can I choose which folders sync?", "Yes. Pick your project folder and BinSync lists every folder inside it. Tick the ones you want. Export and render folders start unticked. Each folder can also be set to Track only, which watches it without importing anything."),
+ ("What happens when I delete or move a clip in Premiere?", "A clip you delete stays deleted and is not imported again, and one click brings it back. Move a clip to another bin and BinSync asks whether to move the file on your drive too. BinSync never deletes a file from your drive."),
+ ("Does it fix missing or offline media?", "BinSync lists files that went missing from your drive and lets you Relink, Locate, Remove or Ignore them. If a file was only renamed, it finds the match by size and date."),
+ ("Which Premiere Pro version do I need?", "Premiere Pro 25.6 or later. BinSync is a native Premiere Pro panel, installed with a double-click through Creative Cloud.")]
 
 b = PR[0]
 pages = {}
@@ -116,22 +127,75 @@ def product_page(p):
               else f'<span class="btn off" aria-disabled="true">Buy BinSync</span>')
     notes = [f"{TD}-day free trial, no card needed", f"One payment, no subscription", f"{RD}-day refund on paid plugins", "Support on Discord"]
     feats = "".join(f'<div class="feat rv" style="--d:{i*90}ms"><h3>{E(f)}</h3></div>' for i, f in enumerate(p["features"]))
-    return page(p["id"], f'{p["name"]} · Premiere Pro folder sync plugin', f'{p["tagline"]} One-time payment, {TD}-day free trial, 2 computers per licence.', f"""
+    purl = f"{URL}/{p['id']}/"
+    inr = int(re.sub(r"[^0-9]", "", p["inr"]) or 0); usd = float(re.sub(r"[^0-9.]", "", p["usd"]) or 0)
+    allfaq = PFAQ + FAQ
+    head = ld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": p["name"], "url": purl,
+        "description": p["desc"], "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Adobe Premiere Pro plugin",
+        "operatingSystem": "Windows", "softwareRequirements": p["compat"], "softwareVersion": p["version"], "image": URL + p["poster"],
+        "publisher": {"@type": "Organization", "name": "Zenvy Studio", "url": URL + "/"},
+        "offers": [{"@type": "Offer", "price": str(inr), "priceCurrency": "INR", "url": purl, "availability": "https://schema.org/InStock"},
+                   {"@type": "Offer", "price": f"{usd:.2f}", "priceCurrency": "USD", "url": purl, "availability": "https://schema.org/InStock"}]})
+    head += ld({"@context": "https://schema.org", "@type": "VideoObject", "name": f"{p['name']} for Premiere Pro: product explainer",
+        "description": "How BinSync keeps your drive folders and Premiere Pro bins in sync: auto-import, Track only, relinking missing media and more.",
+        "thumbnailUrl": [URL + p["poster"]], "uploadDate": "2026-12-14", "duration": "PT2M19S", "contentUrl": URL + p["video"], "embedUrl": purl})
+    head += ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": _strip(q), "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in allfaq]})
+    head += ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Store", "item": URL + "/store/"}, {"@type": "ListItem", "position": 2, "name": p["name"], "item": purl}]})
+    return page(p["id"], f'{p["name"]}: Auto-import files into Premiere Pro bins · Folder sync plugin', f'{p["name"]} watches your folders and auto-imports new files into the matching Premiere Pro bins. Relink missing media, skip unsupported files. One-time payment, {TD}-day free trial.', f"""
 <section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/">{ico('back',14)}Back to the store</a>
 <div class="pgrid"><div class="media ld" style="--d:.1s;padding:0"><video class="hloop" autoplay muted loop playsinline preload="auto" poster="/binsync-loop-3d-poster.jpg" aria-label="BinSync animation: downloads become Premiere bins"><source src="/binsync-loop-3d.mp4" type="video/mp4"></video></div>
-<div class="buy"><div class="ld" style="--d:.16s"><span class="pill">{E(p["type"])}</span></div><h1 class="ld" style="--d:.22s">{E(p["name"])}</h1><p class="sub2 ld" style="--d:.28s;font-size:18px">{E(p["desc"])}</p>
+<div class="buy"><div class="ld" style="--d:.16s"><span class="pill">{E(p["type"])}</span></div><h1 class="ld" style="--d:.22s">{E(p["name"])}<span class="h1sub">Auto-import files into Premiere Pro bins</span></h1><p class="sub2 ld" style="--d:.28s;font-size:18px">{E(p["desc"])}</p>
 <div class="pricerow ld" style="--d:.34s"><span class="big" data-price="{p["id"]}">&nbsp;</span><span class="sub2">one-time payment</span></div>
 <div class="row ld" style="--d:.4s" data-product="{p["id"]}">{buybtn}</div>
 <div class="note ld" style="--d:.46s">{"".join(f"<span>{E(n)}</span>" for n in notes)}</div></div></div></div></section>
 <section class="sec"><span class="label rv">Watch it work</span><div class="vid rv"><video controls preload="metadata" poster="{p['poster']}" playsinline><source src="{p['video']}" type="video/mp4"></video></div></section>
 <section class="sec"><span class="label rv">What you get</span><div class="feats">{feats}</div></section>
 <section class="sec"><span class="label rv">Details</span><div class="spec rv"><div><span>Works with</span><span>{E(p["compat"])}</span></div><div><span>Version</span><span>{E(p["version"])}</span></div><div><span>Licence</span><span>{E(p["licence"])}</span></div><div><span>Free trial</span><span>{TD} days</span></div><div><span>Payment</span><span>One time, no subscription</span></div></div></section>
-<section class="sec"><span class="label rv">Questions</span><h2 class="h2 rv" style="margin-top:20px">Before you buy.</h2><div style="margin-top:28px;max-width:820px">{faq(FAQ)}</div></section>
-{cta("Stop dragging files into bins.", f"Try {E(p['name'])} free for {TD} days. One payment, no subscription.", "Browse the store", "/store/")}""", "store")
+<section class="sec"><span class="label rv">Questions</span><h2 class="h2 rv" style="margin-top:20px">Before you buy.</h2><div style="margin-top:28px;max-width:820px">{faq(allfaq)}</div></section>
+{cta("Stop dragging files into bins.", f"Try {E(p['name'])} free for {TD} days. One payment, no subscription.", "Browse the store", "/store/")}""", "store", head=head, ogimg=p["poster"], ogtype="product")
 for p in PR: pages[p["id"]] = product_page(p)
 
 
 # ---------- LEGAL
+
+# ---------- GUIDES (search-friendly how-to articles)
+GUIDES = [
+ ("auto-import-files-premiere-pro", "How to automatically import files into Premiere Pro",
+  "Premiere Pro has no built-in watch folder for importing. Here are your options, from manual tricks to fully automatic.",
+  [("Does Premiere Pro have a watch folder?", "<p>Not for importing. Adobe Media Encoder has <b>watch folders</b>, but they only <i>encode</i> files dropped into them. They don&rsquo;t bring files into your Premiere Pro project. Premiere itself has no setting that imports new files on its own, so every new download has to be imported by hand.</p>"),
+   ("Option 1: Import a whole folder at once", "<p>The fastest built-in way:</p><ol><li>In Premiere Pro, open the <b>Media Browser</b> panel (Window › Media Browser).</li><li>Find your project folder on your drive.</li><li>Right-click a folder and choose <b>Import</b>. Premiere creates a bin with the folder&rsquo;s name and imports everything inside, including subfolders as nested bins.</li></ol><p>The catch: it&rsquo;s a one-time copy. Files you add to that folder later won&rsquo;t appear. You import again, and Premiere may create duplicates.</p>"),
+   ("Option 2: Drag and drop", "<p>Drag files from File Explorer or Finder straight into a bin in the Project panel. Fine for a few files, slow when you&rsquo;re downloading assets all day, and easy to drop them into the wrong bin.</p>"),
+   ("Option 3: Automatic import with a plugin", "<p><a href=\"/binsync/\">BinSync</a> is a Premiere Pro panel that watches the folders you choose. When a new file lands in one of them, it&rsquo;s imported into the matching bin within seconds. It waits until a download has finished, skips files Premiere can&rsquo;t open, and never imports a clip you deleted. You pick the folders once and keep working.</p>"),
+   ("Which should you use?", "<p>For a small project you set up once, <b>Import a folder</b> from the Media Browser is enough. If you keep adding files while you edit, from downloads, client deliveries or stock sites, an automatic import saves the most time and keeps your bins tidy.</p>")]),
+ ("sync-folders-premiere-pro-bins", "How to sync folders with Premiere Pro bins",
+  "Keep the folders on your drive and the bins in your Premiere Pro project matching, so your project stays organised without manual importing.",
+  [("Why folders and bins drift apart", "<p>Premiere Pro bins aren&rsquo;t linked to folders on your drive. When you import a folder, Premiere copies its structure once. After that, new files, renamed files and moved files on your drive don&rsquo;t show up in your project, and bins you reorganise in Premiere don&rsquo;t change your drive.</p>"),
+   ("Mirror your folder structure first", "<p>Whatever tool you use, start with a clear folder layout for each project, for example <code>Footage</code>, <code>Audio</code>, <code>Music</code>, <code>Graphics</code>, <code>Exports</code>. Use the same names for your bins. A consistent layout makes every project faster to open, hand over and archive.</p>"),
+   ("Sync them by hand", "<ol><li>Import each folder through the Media Browser so the bins match the folders.</li><li>Each time you add files to a folder, import them into the bin with the same name.</li><li>Before handing the project over, use <b>File › Project Manager</b> to collect all media into one place.</li></ol><p>It works, but it&rsquo;s easy to forget a file, import it twice or drop it in the wrong bin.</p>"),
+   ("Sync them automatically", "<p><a href=\"/binsync/\">BinSync</a> links each folder to a bin and keeps them in step. Pick your project folder, tick the subfolders you want, and each one becomes a bin, with nested folders as nested bins. New files appear in the right bin on their own. You can set big dump folders to <b>Track only</b>, so BinSync shows what&rsquo;s there without filling your project, and BinSync asks before moving any file on your drive.</p>")]),
+ ("fix-missing-media-premiere-pro", "How to fix missing media (offline files) in Premiere Pro",
+  "Why clips go offline in Premiere Pro, how to relink them, and how to stop it happening when you move or share a project.",
+  [("Why media goes offline", "<p>Premiere Pro doesn&rsquo;t store your footage inside the project file. It stores the path to each file. If a file is moved, renamed, deleted, or sits on a drive that isn&rsquo;t connected, Premiere can&rsquo;t find it and shows <b>Media Offline</b>.</p>"),
+   ("Relink missing files", "<ol><li>When you open the project, Premiere shows the <b>Link Media</b> dialog. Click <b>Locate</b>.</li><li>Browse to the file&rsquo;s new location. If several files moved together, Premiere relinks the others in the same folder automatically.</li><li>Later, you can right-click any offline clip in the Project panel and choose <b>Link Media</b>.</li></ol><p>If a file was renamed, turn off &ldquo;Display only exact name matches&rdquo; in the Locate window so you can pick the new name.</p>"),
+   ("Stop it happening when you share projects", "<ul><li>Keep every asset inside the project folder, including music and sound effects you downloaded elsewhere.</li><li>Before sending a project, use <b>File › Project Manager › Collect files and copy to new location</b>.</li><li>Don&rsquo;t rename or move files on your drive once they&rsquo;re in the edit.</li></ul>"),
+   ("Let a plugin keep track for you", "<p><a href=\"/binsync/\">BinSync</a> lists files that went missing from your synced folders and lets you <b>Relink</b>, <b>Locate</b>, <b>Remove</b> or <b>Ignore</b> each one. It spots renamed files by size and date. Moved a whole folder to another drive? Point BinSync to the new location and every clip relinks in one go. When you drag in a file from outside your project folder, BinSync copies it into the matching folder, so the project folder you share has everything in it.</p>")]),
+]
+def guide_page(slug, title, sub, sections):
+    gurl = f"{URL}/guides/{slug}/"
+    body = "".join(f"<h2>{h}</h2>{b}" for h, b in sections)
+    more = "".join(f'<a class="gcard" href="/guides/{s2}/"><b>{t2}</b><span>{d2}</span></a>' for s2, t2, d2, _ in GUIDES if s2 != slug)
+    head = ld({"@context": "https://schema.org", "@type": "Article", "headline": title, "description": _strip(sub), "url": gurl,
+        "datePublished": "2026-12-17", "dateModified": "2026-12-17", "image": URL + "/binsync-explainer-poster.jpg",
+        "author": {"@type": "Organization", "name": "Zenvy Studio", "url": URL + "/"}, "publisher": {"@type": "Organization", "name": "Zenvy Studio", "logo": {"@type": "ImageObject", "url": URL + "/favicon.svg"}}})
+    head += ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": URL + "/guides/"}, {"@type": "ListItem", "position": 2, "name": title, "item": gurl}]})
+    return page(f"guides/{slug}", title, sub, f"""<section class="hero phero"><div class="ctn"><a class="pillbtn back ld" href="/guides/">{ico('back',14)}All guides</a><h1 class="ld" style="--d:.08s;margin-top:22px">{E(title)}</h1><p class="sub2 ld" style="--d:.14s;font-size:19px;max-width:720px;margin:16px auto 0">{sub}</p></div></section>
+<section class="sec" style="padding-top:32px"><article class="prose guide">{body}</article></section>
+<section class="sec"><span class="label rv">More guides</span><div class="glist" style="margin-top:22px">{more}</div></section>
+{cta("Stop dragging files into bins.", f"Try BinSync free for {TD} days. One payment, no subscription.", "See BinSync", "/binsync/")}""", "guides", head=head, ogtype="article")
+for slug, title, sub, sections in GUIDES: pages[f"guides/{slug}"] = guide_page(slug, title, sub, sections)
+pages["guides"] = page("guides", "Premiere Pro workflow guides", "Practical guides for Premiere Pro editors: importing, organising bins and fixing missing media.", f"""<section class="hero phero"><div class="ctn"><span class="label ld">Guides</span><h1 class="ld" style="--d:.08s">Premiere Pro workflow guides</h1><p class="sub2 ld" style="--d:.14s;font-size:19px;max-width:720px;margin:16px auto 0">Practical, step-by-step fixes for everyday editing problems.</p></div></section>
+<section class="sec" style="padding-top:32px"><div class="glist">{"".join(f'<a class="gcard" href="/guides/{s2}/"><b>{t2}</b><span>{d2}</span></a>' for s2, t2, d2, _ in GUIDES)}</div></section>""", "guides")
+
 pages["terms"] = prose("Terms of service", "The rules for using this website and buying from Zenvy Studio.", [
 ("1. Who we are", P("Zenvy Studio is an independent creator (&ldquo;we&rdquo;, &ldquo;us&rdquo;). The best way to reach us is "+mail+".")),
 ("2. What we sell", P("We sell and share digital products for Adobe Premiere Pro and After Effects, such as plugins, presets, MOGRTs and project files. Some are free, some are paid. Zenvy Studio is not affiliated with Adobe.")),
@@ -218,7 +282,7 @@ for x in [400, 500, 600, 700, 800]:
     n = f"manrope-latin-{x}-normal.woff2"; shutil.copy(f"{R}/{FS}/{n}", f"{D}/fonts/{n}")
 open(f"{D}/favicon.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA2FF"/><stop offset="1" stop-color="#1A4FD6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#g)"/><path d="M12.5 13h15L13 27h14.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 open(f"{D}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nDisallow: /dl/\nDisallow: /thanks/\nSitemap: {URL}/sitemap.xml\n")
-urls = ["", "store", "binsync", "terms", "privacy", "refund-policy", "license", "help"]
+urls = ["", "store", "binsync", "guides"] + [f"guides/{g[0]}" for g in GUIDES] + ["terms", "privacy", "refund-policy", "license", "help"]
 open(f"{D}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{URL}/{u}{'/' if u else ''}</loc></url>" for u in urls) + "</urlset>")
 import hashlib as _h, base64 as _b
 JSH = _b.b64encode(_h.sha256(JS.encode()).digest()).decode()
