@@ -15,12 +15,12 @@ with sync_playwright() as p:
             ov=pg.evaluate("document.documentElement.scrollWidth>innerWidth+1")
             res.append((name,u,"overflow" if ov else "ok"))
         # price tests
-        for country,exp in [("IN","₹499"),("US","$15"),("DE","$15")]:
+        for country,exp in [("IN","₹299"),("US","$15"),("DE","$15")]:
             pg2=ctx.new_page()
-            pg2.route("**/api/price",(lambda c:(lambda r,*a:r.fulfill(json={"price":"₹499" if c=="IN" else "$15"})))(country))
+            pg2.route("**/api/price",(lambda c:(lambda r,*a:r.fulfill(json={"price":"₹299" if c=="IN" else "$15"})))(country))
             pg2.goto(B+"/binsync/"); pg2.wait_for_timeout(500)
             got=pg2.inner_text(".big"); body=pg2.content()
-            other="$15" if exp=="₹499" else "₹499"
+            other="$15" if exp=="₹299" else "₹299"
             res.append((name,f"price {country}",f"{got} {'PASS' if got==exp and other not in pg2.inner_text('body') else 'FAIL'}"))
             pg2.close()
         # fallback via trace

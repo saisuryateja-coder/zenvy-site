@@ -31,7 +31,7 @@ export function ensureSchema(env) {
           "Your disk folders and your Premiere bins, always in sync.",
           "Keeps your Premiere Pro bins in step with the folders on your disk, so your project always matches your files. Drop a file in a folder and it shows up in the bin.",
           JSON.stringify(["Folder to bin, automatically", "Asks before it moves anything", "Built for real projects", "Native Premiere Pro panel"]),
-          "Premiere Pro 25.6 or later", "One key, 2 computers", 0, 15, 499, "live", 1, Date.now()).run();
+          "Premiere Pro 25.6 or later", "One key, 2 computers", 0, 15, 299, "live", 1, Date.now()).run();
       }
     })().catch((e) => { ready = null; throw e; });
   }
