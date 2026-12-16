@@ -250,7 +250,17 @@
       }).catch(function (e) { if (err) { err.textContent = e.message; var b = box.querySelector("button"); if (b) b.disabled = false; } else form(esc(e.message)); });
     }
     if (q.status && !/^(succeeded|success|active)$/i.test(q.status)) { box.innerHTML = '<p class="sub2"><b>Your payment wasn’t completed.</b> Please try again from the product page. If money left your account, email <a href="mailto:hellozenvystudios@gmail.com">hellozenvystudios@gmail.com</a>.</p>'; return; }
-    if (key) go(key, null); else form("");
+    function auto(pid, tries) {
+      box.innerHTML = '<p class="sub2" style="font-size:18px;color:inherit"><b>Payment received. Preparing your download…</b></p><p class="sub2">Your plugin, your licence key and the videos are being packed into one zip. This takes a few seconds.</p><div class="bar2"><i></i></div>';
+      post("/api/buyer/auto", { payment_id: pid, product: prod }).then(function (r) {
+        if (r.pending) { if (tries < 20) setTimeout(function () { auto(pid, tries + 1); }, 3000); else form("Your payment went through, but your key is taking longer than usual. Paste the licence key from your purchase email below, or try again in a minute."); return; }
+        var url = r.pack;
+        box.innerHTML = '<p class="sub2" style="font-size:18px;color:inherit"><b>Your download has started.</b></p><p class="sub2">If it didn’t start, <a href="' + esc(safe(url)) + '">click here to download ' + esc(r.product) + ' - Your Copy.zip</a>. The zip has the plugin, your licence key and the tutorial videos.</p>' +
+          '<div class="keybox" style="margin-top:18px"><span>Your licence key</span><code>' + esc(r.key) + "</code><small>It’s also in “Your licence key.txt” inside the zip and in your purchase email.</small></div>";
+        setTimeout(function () { location.href = url; }, 400);
+      }).catch(function (e) { form(esc(e.message)); });
+    }
+    if (key) go(key, null); else if (q.payment_id && /^pay_/.test(q.payment_id)) auto(q.payment_id, 0); else form("");
   }
   buyerPage();
   /* ---- boot ---- */

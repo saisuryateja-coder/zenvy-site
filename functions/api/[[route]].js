@@ -58,6 +58,50 @@ export async function onRequest({ request, env, params }) {
       }
       return json({ token: t.token, ends: t.ends, active: t.ends > Date.now(), files: files.map((f, i) => ({ name: f.name, url: `/dl/${p.id}/${i}?t=${t.token}` })) });
     }
+
+    // Buyers straight from checkout: find the licence key for this payment and unlock the zip. No pasting.
+    if (a === "buyer" && b === "auto" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const pid = clip(body.payment_id, 80).trim();
+      const who = ipOf(request);
+      if (!(await allow(env, "buyerauto:" + who, 40, 600e3))) return json({ error: "Too many tries. Wait a few minutes and try again." }, 429);
+      if (!/^pay_[A-Za-z0-9_-]{6,70}$/.test(pid)) return json({ error: "That payment link isn't valid." }, 400);
+      if (!env.DODO_API_KEY) return json({ manual: true, error: "Paste the licence key from your purchase email to download." }, 501);
+      const base = (env.DODO_API_BASE || "https://live.dodopayments.com").replace(/\/+$/, "");
+      const H = { authorization: "Bearer " + env.DODO_API_KEY };
+      let pay;
+      try {
+        const r = await fetch(base + "/payments/" + encodeURIComponent(pid), { headers: H });
+        if (r.status === 404) return json({ error: "We couldn't find that payment." }, 404);
+        if (!r.ok) return json({ error: "Our payment partner is busy. Try again in a minute." }, 503);
+        pay = await r.json();
+      } catch (e) { return json({ error: "Couldn't reach our payment partner. Try again in a minute." }, 503); }
+      const st = String(pay.status || "").toLowerCase();
+      if (st === "processing" || st === "requires_capture" || st === "requires_confirmation") return json({ pending: true }, 202);
+      if (st !== "succeeded") return json({ error: "This payment wasn't completed." }, 402);
+      const at = Date.parse(pay.created_at || "") || Date.now();
+      if (Date.now() - at > 60 * 86400e3) return json({ manual: true, error: "This download link has expired. Paste the licence key from your purchase email." }, 410);
+      // the key is created a few seconds after payment
+      let lk = null;
+      try {
+        const since = new Date(at - 10 * 60e3).toISOString();
+        for (let page = 0; page < 5 && !lk; page++) {
+          const r = await fetch(base + "/license_keys?page_size=100&page_number=" + page + "&created_at_gte=" + encodeURIComponent(since), { headers: H });
+          if (!r.ok) break;
+          const d = await r.json().catch(() => ({}));
+          const items = d.items || [];
+          lk = items.find((x) => x.payment_id === pid && x.key) || null;
+          if (items.length < 100) break;
+        }
+      } catch (e) {}
+      if (!lk) return json({ pending: true }, 202);
+      const live = (await env.DB.prepare("SELECT * FROM products WHERE status='live' AND type='Plugin' AND free=0").all()).results.filter((x) => JSON.parse(x.files || "[]").length);
+      const p = live.find((x) => x.id === clip(body.product, 60)) || (live.length === 1 ? live[0] : null) || live[0];
+      if (!p) return json({ error: "Email hellozenvystudios@gmail.com and we'll send your download." }, 404);
+      const tok = "B" + randHex(16);
+      await env.DB.prepare("INSERT INTO buyer_dl (token,key,product,ends) VALUES (?,?,?,?)").bind(tok, lk.key, p.id, Date.now() + 30 * 60000).run();
+      return json({ product: p.name, key: lk.key, pack: `/dl/${p.id}/pack?b=${tok}` });
+    }
     // Buyers: a valid Dodo licence key unlocks the plugin download for 30 minutes.
     if (a === "buyer" && method === "POST") {
       const body = await request.json().catch(() => ({}));
