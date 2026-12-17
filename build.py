@@ -138,7 +138,7 @@ def product_page(p):
                    {"@type": "Offer", "price": f"{usd:.2f}", "priceCurrency": "USD", "url": purl, "availability": "https://schema.org/InStock"}]})
     head += ld({"@context": "https://schema.org", "@type": "VideoObject", "name": f"{p['name']} for Premiere Pro: product explainer",
         "description": "How BinSync keeps your drive folders and Premiere Pro bins in sync: auto-import, Track only, relinking missing media and more.",
-        "thumbnailUrl": [URL + p["poster"]], "uploadDate": "2026-12-14", "duration": "PT2M19S", "contentUrl": URL + p["video"], "embedUrl": purl})
+        "thumbnailUrl": [URL + p["poster"]], "uploadDate": "2026-12-14T21:00:00+05:30", "duration": "PT2M19S", "contentUrl": URL + p["video"], "embedUrl": purl})
     head += ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": _strip(q), "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in allfaq]})
     head += ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Store", "item": URL + "/store/"}, {"@type": "ListItem", "position": 2, "name": p["name"], "item": purl}]})
     return page(p["id"], f'{p["name"]}: Auto-import files into Premiere Pro bins · Folder sync plugin', f'{p["name"]} watches your folders and auto-imports new files into the matching Premiere Pro bins. Relink missing media, skip unsupported files. One-time payment, {TD}-day free trial.', f"""
@@ -185,7 +185,7 @@ def guide_page(slug, title, sub, sections):
     body = "".join(f"<h2>{h}</h2>{b}" for h, b in sections)
     more = "".join(f'<a class="gcard" href="/guides/{s2}/"><b>{t2}</b><span>{d2}</span></a>' for s2, t2, d2, _ in GUIDES if s2 != slug)
     head = ld({"@context": "https://schema.org", "@type": "Article", "headline": title, "description": _strip(sub), "url": gurl,
-        "datePublished": "2026-12-17", "dateModified": "2026-12-17", "image": URL + "/binsync-explainer-poster.jpg",
+        "datePublished": "2026-12-17T01:00:00+05:30", "dateModified": "2026-12-17T01:00:00+05:30", "image": URL + "/binsync-explainer-poster.jpg",
         "author": {"@type": "Organization", "name": "Zenvy Studio", "url": URL + "/"}, "publisher": {"@type": "Organization", "name": "Zenvy Studio", "logo": {"@type": "ImageObject", "url": URL + "/favicon.svg"}}})
     head += ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": URL + "/guides/"}, {"@type": "ListItem", "position": 2, "name": title, "item": gurl}]})
     return page(f"guides/{slug}", title, sub, f"""<section class="hero phero"><div class="ctn"><a class="pillbtn back ld" href="/guides/">{ico('back',14)}All guides</a><h1 class="ld" style="--d:.08s;margin-top:22px">{E(title)}</h1><p class="sub2 ld" style="--d:.14s;font-size:19px;max-width:720px;margin:16px auto 0">{sub}</p></div></section>
