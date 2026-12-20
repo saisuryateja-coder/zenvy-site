@@ -371,6 +371,16 @@ h1 .h1sub{display:block;font-size:.36em;font-weight:500;letter-spacing:0;line-he
 .gcard:hover{border-color:rgba(140,180,255,.45);transform:translateY(-2px)}
 .gcard b{font-size:20px;line-height:1.3}.gcard span{color:#9fb0c8;font-size:15px;line-height:1.5}
 
+/* New Year sale */
+.pricerow .was{font-size:26px;font-weight:600;color:#7f93ad;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#ff6b6b}
+.pricerow.onsale .big{color:#fff;font-size:58px}@media (max-width:600px){.pricerow.onsale .big{font-size:48px}}
+.salebadge{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:.02em;color:#fff;background:linear-gradient(90deg,#ff5f6d,#ffc371);box-shadow:0 6px 24px rgba(255,95,109,.35);margin-bottom:6px}
+.salebadge::before{content:"🎉"}
+.card .pricerow .was{font-size:15px}
+[hidden]{display:none!important}
+
+.pricerow .salebrk{flex-basis:100%;height:0}
+
 body{padding:0}.adm{max-width:1000px;margin:0 auto;padding:32px 20px 96px;display:flex;flex-direction:column;gap:28px}
 .adm h1{font-size:40px;font-weight:600;letter-spacing:-.04em}.adm h2{font-size:24px;font-weight:600;letter-spacing:-.03em}
 .panelx{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:16px}

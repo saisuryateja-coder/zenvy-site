@@ -78,16 +78,23 @@
     if (!u || u.indexOf("https://") !== 0) return;
     $$("[data-discord]").forEach(function (a) { a.setAttribute("href", u); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });
   }
+  function markSale(el) {
+    var row = el.closest ? el.closest(".pricerow") : null; if (!row) return;
+    var t = el.textContent || "", was = t.indexOf("\u20B9") === 0 ? row.getAttribute("data-was-inr") : row.getAttribute("data-was-usd");
+    var w = row.querySelector("[data-was]"), b = row.querySelector("[data-sale]");
+    if (was && was !== t) { if (w) { w.textContent = was; w.hidden = false; } if (b) b.hidden = false; row.classList.add("onsale"); }
+    else { if (w) w.hidden = true; if (b) b.hidden = true; row.classList.remove("onsale"); }
+  }
   function fillPrices() {
     $$("[data-price]").forEach(function (el) {
-      var p = byId(el.getAttribute("data-price")); if (p) el.textContent = p.price;
+      var p = byId(el.getAttribute("data-price")); if (p) { el.textContent = p.price; markSale(el); }
     });
   }
   function fallbackPrices() {
     // No server available: pick the price from Cloudflare's country trace.
     fetch("/cdn-cgi/trace", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
       var m = t.match(/loc=([A-Z]{2})/), india = m && m[1] === "IN";
-      $$("[data-price]").forEach(function (el) { var f = FALLBACK[el.getAttribute("data-price")]; el.textContent = f ? (india ? f[1] : f[0]) : ""; });
+      $$("[data-price]").forEach(function (el) { var f = FALLBACK[el.getAttribute("data-price")]; el.textContent = f ? (india ? f[1] : f[0]) : ""; markSale(el); });
     }).catch(function () { $$("[data-price]").forEach(function (el) { var f = FALLBACK[el.getAttribute("data-price")]; el.textContent = f ? f[0] : ""; }); });
   }
 

@@ -110,7 +110,7 @@ pages[""] = page("", "Zenvy Studio · Tools for Premiere Pro and After Effects e
 <div class="tiles">{"".join(f'<div class="tile ld" style="--d:{.38 + i * .07:.2f}s"><b>{a}</b><span>{c}</span></div>' for i, (a, c) in enumerate(TILES))}</div></div></section>
 <section class="feature" id="featured"><div class="ctn fgrid"><div class="ftext rv"><span class="label">Featured plugin</span><h2 class="h2">{E(b["name"])}</h2><p>{E(b["tagline"])} Drop a file in a folder and it shows up in the bin.</p>
 <ul class="ticks">{"".join(f"<li>{E(f)}</li>" for f in b["features"])}</ul><p class="fine">{E(b["compat"])}. {E(C["ccx_note"])}.</p>
-<div class="pricerow"><span class="big" data-price="{b["id"]}">&nbsp;</span><span class="sub2">one-time</span></div>
+<div class="pricerow"{(f' data-was-inr="{E(C["sale"]["was_inr"])}" data-was-usd="{E(C["sale"].get("was_usd",""))}"' if C.get("sale",{}).get("on") else "")}><s class="was" data-was hidden></s><span class="big" data-price="{b["id"]}">&nbsp;</span><span class="sub2">one-time</span></div>
 <div class="row" data-product="{b["id"]}"><a class="btn" href="/binsync/">Get BinSync<span class="dot">{ico('arr',16)}</span></a></div>
 <a class="lnk" href="/binsync/">See everything BinSync does {ico('arr',14)}</a></div>{ORB}</div></section>
 <section class="sec" id="browse">{shop("Browse all products")}</section>
@@ -135,7 +135,7 @@ def product_page(p):
         "description": p["desc"], "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Adobe Premiere Pro plugin",
         "operatingSystem": "Windows", "softwareRequirements": p["compat"], "softwareVersion": p["version"], "image": URL + p["poster"],
         "publisher": {"@type": "Organization", "name": "Zenvy Studio", "url": URL + "/"},
-        "offers": [{"@type": "Offer", "price": str(inr), "priceCurrency": "INR", "url": purl, "availability": "https://schema.org/InStock"},
+        "offers": [{"@type": "Offer", "price": str(inr), "priceCurrency": "INR", "url": purl, "availability": "https://schema.org/InStock", "priceValidUntil": "2027-01-31"},
                    {"@type": "Offer", "price": f"{usd:.2f}", "priceCurrency": "USD", "url": purl, "availability": "https://schema.org/InStock"}]})
     head += ld({"@context": "https://schema.org", "@type": "VideoObject", "name": f"{p['name']} for Premiere Pro: product explainer",
         "description": "How BinSync keeps your drive folders and Premiere Pro bins in sync: auto-import, Track only, relinking missing media and more.",
@@ -146,7 +146,7 @@ def product_page(p):
 <section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/">{ico('back',14)}Back to the store</a>
 <div class="pgrid"><div class="media ld" style="--d:.1s;padding:0"><video class="hloop" autoplay muted loop playsinline preload="auto" poster="/binsync-loop-3d-poster.jpg" aria-label="BinSync animation: downloads become Premiere bins"><source src="/binsync-loop-3d.mp4" type="video/mp4"></video></div>
 <div class="buy"><div class="ld" style="--d:.16s"><span class="pill">{E(p["type"])}</span></div><h1 class="ld" style="--d:.22s">{E(p["name"])}<span class="h1sub">Auto-import files into Premiere Pro bins</span></h1><p class="sub2 ld" style="--d:.28s;font-size:18px">{E(p["desc"])}</p>
-<div class="pricerow ld" style="--d:.34s"><span class="big" data-price="{p["id"]}">&nbsp;</span><span class="sub2">one-time payment</span></div>
+<div class="pricerow ld" style="--d:.34s"{(f' data-was-inr="{E(C["sale"]["was_inr"])}" data-was-usd="{E(C["sale"].get("was_usd",""))}"' if C.get("sale",{}).get("on") else "")}>{(f'<span class="salebadge" data-sale hidden>{E(C["sale"]["label"])}</span><span class="salebrk"></span>' if C.get("sale",{}).get("on") else "")}<s class="was" data-was hidden></s><span class="big" data-price="{p["id"]}">&nbsp;</span><span class="sub2">one-time payment</span></div>
 <div class="row ld" style="--d:.4s" data-product="{p["id"]}">{buybtn}</div>
 <div class="note ld" style="--d:.46s">{"".join(f"<span>{E(n)}</span>" for n in notes)}</div></div></div></div></section>
 <section class="sec"><span class="label rv">Watch it work</span><div class="vid rv"><video controls preload="metadata" poster="{p['poster']}" playsinline><source src="{p['video']}" type="video/mp4"></video></div></section>
