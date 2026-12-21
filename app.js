@@ -223,7 +223,10 @@
   /* ---- generic product page (/p/<id>/) ---- */
   function productPage(p) {
     var cover = safe(p.cover), video = safe(p.video);
-    var media = video ? '<div class="media"><video controls playsinline preload="metadata" ' + (cover ? 'poster="' + esc(cover) + '" ' : "") + 'src="' + esc(video) + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video></div>'
+    var loop = safe(p.loop);
+    var demo = (loop && video) ? '<section class="sec"><span class="label rv">Watch the demo</span><div class="media demo rv" style="margin-top:22px;padding:0"><video controls playsinline preload="metadata" ' + (cover ? 'poster="' + esc(cover) + '" ' : "") + 'src="' + esc(video) + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video></div></section>' : "";
+    var media = loop ? '<div class="media" style="padding:0"><video class="hloop" autoplay muted loop playsinline preload="auto" ' + (cover ? 'poster="' + esc(cover) + '" ' : "") + 'src="' + esc(loop) + '" aria-label="' + esc(p.name) + ' animation"></video></div>'
+      : video ? '<div class="media"><video controls playsinline preload="metadata" ' + (cover ? 'poster="' + esc(cover) + '" ' : "") + 'src="' + esc(video) + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video></div>'
       : cover ? '<div class="media" style="padding:0"><img src="' + esc(cover) + '" alt="' + esc(p.name) + ' cover" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>'
       : '<div class="media"><span class="cv-t" style="font-size:20px">' + esc(p.type) + "</span></div>";
     var notes = p.free ? ["Free to download and use in your edits", "No sign-up needed", "Support on Discord"]
@@ -231,7 +234,7 @@
       : ["Download link arrives by email", "Final sale: paid assets aren’t refundable", "Questions? Ask on Discord"];
     var feats = (p.features || []).map(function (f, i) { return '<div class="feat rv" style="--d:' + (i * 90) + 'ms"><span class="n">0' + (i + 1) + "</span><h3>" + esc(f) + "</h3></div>"; }).join("");
     return '<section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the store</a><div class="pgrid">' + media + '<div class="buy"><div class="row"><span class="pill">' + esc(p.type) + "</span></div><h1>" + esc(p.name) + '</h1><p class="sub2" style="font-size:18px">' + esc(p.desc || p.tagline) + '</p><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">' + esc(p.price) + "</span>" + (p.free ? "" : '<span class="sub2" style="font-weight:500">one-time payment</span>') + '</div>' + starsLine(p) + soldLine(p) + '<div class="row" data-product="' + esc(p.id) + '"></div><div class="note">' + notes.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div></div></div></section>" +
-      (feats ? '<section class="sec"><span class="label rv">What you get</span><div class="feats">' + feats + "</div></section>" : "") +
+      demo + (feats ? '<section class="sec"><span class="label rv">What you get</span><div class="feats">' + feats + "</div></section>" : "") +
       '<section class="sec"><span class="label rv">Details</span><div class="spec rv"><div><span>Works with</span><span>' + esc(p.compat || "Premiere Pro") + "</span></div><div><span>Licence</span><span>" + esc(p.licence || "Use in your own and client work") + "</span></div><div><span>Payment</span><span>" + (p.free ? "Free" : "One time, no subscription") + "</span></div></div></section>";
   }
   function renderProductPage() {

@@ -49,6 +49,7 @@
       '<label class="lab">Number of reviews<input class="field" id="f_reviews" type="number" min="0" value="' + esc(p.reviews || 0) + '"></label></div>' +
       '<label class="lab" id="buyrow">Checkout link (from Dodo; leave empty until it exists)<input class="field" id="f_buy" placeholder="https://…" value="' + esc(p.buyUrl) + '"></label>' +
       '<div class="g2"><label class="lab">Cover image<input type="file" id="u_cover" accept="image/*"><small id="s_cover" class="sub2">' + (p.cover ? "Uploaded" : "None") + '</small></label><label class="lab">Preview video (under 95 MB)<input type="file" id="u_video" accept="video/*"><small id="s_video" class="sub2">' + (p.video ? "Uploaded" : "None") + '</small></label></div>' +
+      '<label class="lab">Hero loop video: plays silently on repeat at the top of the product page (MP4, under 95 MB). Without one, the cover image shows.<input type="file" id="u_loop" accept="video/mp4,video/webm,video/*"><small id="s_loop" class="sub2">' + (p.loop ? "Uploaded" : "None") + '</small><button type="button" class="btn sm2 ghost" id="rm_loop" style="margin-top:6px' + (p.loop ? "" : ";display:none") + '">Remove loop video</button></label>' +
       '<label class="lab">Product file(s): the download (under 95 MB each)<input type="file" id="u_file"><small id="s_file" class="sub2"></small></label><div id="flist"></div>' +
       '<label class="lab">Buyer extras: videos and files added to the buyer\'s zip (any size; trial users don\'t get these)<input type="file" id="u_extra"><small id="s_extra" class="sub2"></small></label><div id="xlist"></div>' +
       '<label class="lab">Status<select class="field" id="f_status">' + opt("draft", p.status) + opt("live", p.status) + '</select></label><div class="err" id="ferr"></div>' +
@@ -82,11 +83,14 @@
     }
     up("u_cover", "cover", "s_cover", function (j) { editing.cover = j.key; });
     up("u_video", "video", "s_video", function (j) { editing.video = j.key; });
+    editing.loop = p.loop || "";
+    up("u_loop", "loop", "s_loop", function (j) { editing.loop = j.key; d.getElementById("rm_loop").style.display = ""; });
+    d.getElementById("rm_loop").onclick = function () { editing.loop = ""; d.getElementById("s_loop").textContent = "Removed. Click Save product."; this.style.display = "none"; };
     up("u_file", "file", "s_file", function (j) { editing.files.push({ key: j.key, name: j.name, size: j.size }); fl(); });
     d.getElementById("cancel").onclick = function () { b.classList.add("hide"); };
     d.getElementById("save").onclick = function () {
       var v = function (i) { return d.getElementById(i).value; };
-      var body = { name: v("f_name"), type: v("f_type"), tagline: v("f_tag"), desc: v("f_desc"), features: v("f_feat").split("\n"), compat: v("f_compat"), licence: v("f_lic"), free: fr.checked, usd: v("f_usd"), inr: v("f_inr"), buyUrl: v("f_buy"), sold: v("f_sold"), rating: v("f_rating"), reviews: v("f_reviews"), extras: editing.extras, status: v("f_status"), cover: editing.cover, video: editing.video, files: editing.files };
+      var body = { name: v("f_name"), type: v("f_type"), tagline: v("f_tag"), desc: v("f_desc"), features: v("f_feat").split("\n"), compat: v("f_compat"), licence: v("f_lic"), free: fr.checked, usd: v("f_usd"), inr: v("f_inr"), buyUrl: v("f_buy"), sold: v("f_sold"), rating: v("f_rating"), reviews: v("f_reviews"), loop: editing.loop || "", extras: editing.extras, status: v("f_status"), cover: editing.cover, video: editing.video, files: editing.files };
       put("products/" + p.id, "PUT", body).then(function () { toast("Saved"); load(); }).catch(function (e) { d.getElementById("ferr").textContent = e.message; });
     };
     b.scrollIntoView({ behavior: "smooth" });

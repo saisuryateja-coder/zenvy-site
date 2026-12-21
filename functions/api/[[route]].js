@@ -7,8 +7,8 @@ const MAX_UPLOAD = 95 * 1024 * 1024; // Cloudflare request body limit is 100 MB
 const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
 
 
-const soldMap = async (env) => { const m = {}; try { const { results } = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'sold:%' OR k LIKE 'rating:%'").all(); for (const r of results) { if (r.k.startsWith("sold:")) m[r.k.slice(5)] = Number(r.v) || 0; else { try { m[r.k] = JSON.parse(r.v); } catch (e) {} } } } catch (e) {} return m; };
-const withSold = (o, m, r) => { if (!r.free && m[r.id] > 0) o.sold = m[r.id]; const rt = m["rating:" + r.id]; if (rt && rt.r > 0 && rt.n > 0) { o.rating = rt.r; o.reviews = rt.n; } return o; };
+const soldMap = async (env) => { const m = {}; try { const { results } = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'sold:%' OR k LIKE 'rating:%' OR k LIKE 'loop:%'").all(); for (const r of results) { if (r.k.startsWith("sold:")) m[r.k.slice(5)] = Number(r.v) || 0; else if (r.k.startsWith("loop:")) m[r.k] = r.v; else { try { m[r.k] = JSON.parse(r.v); } catch (e) {} } } } catch (e) {} return m; };
+const withSold = (o, m, r) => { if (!r.free && m[r.id] > 0) o.sold = m[r.id]; const rt = m["rating:" + r.id]; if (rt && rt.r > 0 && rt.n > 0) { o.rating = rt.r; o.reviews = rt.n; } const lp = m["loop:" + r.id]; if (lp && lp.startsWith("pub/")) o.loop = "/media/" + lp; return o; };
 export async function onRequest({ request, env, params }) {
   const route = [].concat(params.route || []);
   const method = request.method;
@@ -156,7 +156,7 @@ export async function onRequest({ request, env, params }) {
         const { results } = await env.DB.prepare("SELECT * FROM products ORDER BY sort, created").all();
         const sm = await soldMap(env);
         const ex = {}; try { const q = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'extras:%'").all(); for (const r of q.results) ex[r.k.slice(7)] = JSON.parse(r.v); } catch (e) {}
-        return json({ products: results.map((r) => Object.assign(adminProduct(r), { sold: sm[r.id] || 0, rating: (sm["rating:" + r.id] || {}).r || 0, reviews: (sm["rating:" + r.id] || {}).n || 0, extras: ex[r.id] || [] })) });
+        return json({ products: results.map((r) => Object.assign(adminProduct(r), { sold: sm[r.id] || 0, rating: (sm["rating:" + r.id] || {}).r || 0, reviews: (sm["rating:" + r.id] || {}).n || 0, loop: sm["loop:" + r.id] || "", extras: ex[r.id] || [] })) });
       }
       if (b === "products" && c && method === "PUT") {
         const d = await request.json().catch(() => null);
@@ -189,6 +189,8 @@ export async function onRequest({ request, env, params }) {
         await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("sold:" + id, String(sold)).run();
         const rating = Math.max(0, Math.min(5, Math.round((Number(d.rating) || 0) * 10) / 10)), reviews = Math.max(0, Math.min(10000000, Math.floor(Number(d.reviews) || 0)));
         await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("rating:" + id, JSON.stringify({ r: rating, n: reviews })).run();
+        const loop = typeof d.loop === "string" && /^pub\/[a-f0-9]{24}\.[A-Za-z0-9]{1,8}$/.test(d.loop) ? d.loop : "";
+        await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("loop:" + id, loop).run();
         const extras = (Array.isArray(d.extras) ? d.extras : []).filter((f) => f && okKey(f.key, "extras/")).slice(0, 10).map((f) => ({ key: f.key, name: clip(f.name, 120), size: Number(f.size) || 0 }));
         await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("extras:" + id, JSON.stringify(extras)).run();
         return json({ ok: true, id });
@@ -255,10 +257,10 @@ export async function onRequest({ request, env, params }) {
         const name = clip(u.searchParams.get("name") || "file", 120).replace(/[^\w.\- ]/g, "_");
         const type = request.headers.get("content-type") || "application/octet-stream";
         const len = Number(request.headers.get("content-length") || 0);
-        if (!["cover", "video", "file"].includes(kind)) return json({ error: "Bad kind" }, 400);
+        if (!["cover", "video", "loop", "file"].includes(kind)) return json({ error: "Bad kind" }, 400);
         if (len > MAX_UPLOAD) return json({ error: "That file is over 95 MB. Compress it or split it." }, 413);
         if (kind === "cover" && !type.startsWith("image/")) return json({ error: "The cover must be an image." }, 400);
-        if (kind === "video" && !type.startsWith("video/")) return json({ error: "The preview must be a video." }, 400);
+        if ((kind === "video" || kind === "loop") && !type.startsWith("video/")) return json({ error: "The preview must be a video." }, 400);
         const ext = (name.match(/\.[A-Za-z0-9]{1,8}$/) || [""])[0];
         const key = (kind === "file" ? "files/" : "pub/") + randHex(12) + ext;
         await env.BUCKET.put(key, request.body, { httpMetadata: { contentType: kind === "file" ? "application/octet-stream" : type } });
