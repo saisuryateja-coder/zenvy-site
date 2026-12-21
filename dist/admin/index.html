@@ -391,6 +391,11 @@ h1 .h1sub{display:block;font-size:.36em;font-weight:500;letter-spacing:0;line-he
 .social{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:6px}.social .sold{margin-top:6px}.social:empty{display:none}
 .row2{display:flex;gap:14px}.row2 .lab{flex:1}
 
+/* product hero: media aligns with the top of the details, stays in view on wide screens */
+.pgrid{align-items:flex-start}
+@media (min-width:1000px){.prod .pgrid>.media{position:sticky;top:104px;align-self:flex-start}.prod .pgrid>.buy{padding-top:0}}
+@media (max-width:700px){.prod .pgrid>.media{min-height:0;aspect-ratio:6/5}}
+
 body{padding:0}.adm{max-width:1000px;margin:0 auto;padding:32px 20px 96px;display:flex;flex-direction:column;gap:28px}
 .adm h1{font-size:40px;font-weight:600;letter-spacing:-.04em}.adm h2{font-size:24px;font-weight:600;letter-spacing:-.03em}
 .panelx{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:16px}

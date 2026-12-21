@@ -387,3 +387,8 @@ h1 .h1sub{display:block;font-size:.36em;font-weight:500;letter-spacing:0;line-he
 .stars.sm{margin:0 0 8px;font-size:13px}.stars.sm .st{font-size:15px}
 .social{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:6px}.social .sold{margin-top:6px}.social:empty{display:none}
 .row2{display:flex;gap:14px}.row2 .lab{flex:1}
+
+/* product hero: media aligns with the top of the details, stays in view on wide screens */
+.pgrid{align-items:flex-start}
+@media (min-width:1000px){.prod .pgrid>.media{position:sticky;top:104px;align-self:flex-start}.prod .pgrid>.buy{padding-top:0}}
+@media (max-width:700px){.prod .pgrid>.media{min-height:0;aspect-ratio:6/5}}
