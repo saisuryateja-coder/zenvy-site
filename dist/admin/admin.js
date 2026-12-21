@@ -45,6 +45,8 @@
       '<label class="chk"><input type="checkbox" id="f_free"' + (p.free ? " checked" : "") + '><span>This product is free</span></label>' +
       '<div class="g2" id="prices"><label class="lab">Price USD<input class="field" id="f_usd" type="number" min="0" step="0.01" value="' + p.usd + '"></label><label class="lab">Price INR<input class="field" id="f_inr" type="number" min="0" step="1" value="' + p.inr + '"></label></div>' +
       '<label class="lab">People who bought last month (paid products; 0 hides the line)<input class="field" id="f_sold" type="number" min="0" value="' + esc(p.sold || 0) + '"></label>' +
+      '<div class="row2"><label class="lab">Star rating (0 to 5, e.g. 4.8; 0 hides the stars)<input class="field" id="f_rating" type="number" min="0" max="5" step="0.1" value="' + esc(p.rating || 0) + '"></label>' +
+      '<label class="lab">Number of reviews<input class="field" id="f_reviews" type="number" min="0" value="' + esc(p.reviews || 0) + '"></label></div>' +
       '<label class="lab" id="buyrow">Checkout link (from Dodo; leave empty until it exists)<input class="field" id="f_buy" placeholder="https://…" value="' + esc(p.buyUrl) + '"></label>' +
       '<div class="g2"><label class="lab">Cover image<input type="file" id="u_cover" accept="image/*"><small id="s_cover" class="sub2">' + (p.cover ? "Uploaded" : "None") + '</small></label><label class="lab">Preview video (under 95 MB)<input type="file" id="u_video" accept="video/*"><small id="s_video" class="sub2">' + (p.video ? "Uploaded" : "None") + '</small></label></div>' +
       '<label class="lab">Product file(s): the download (under 95 MB each)<input type="file" id="u_file"><small id="s_file" class="sub2"></small></label><div id="flist"></div>' +
@@ -84,7 +86,7 @@
     d.getElementById("cancel").onclick = function () { b.classList.add("hide"); };
     d.getElementById("save").onclick = function () {
       var v = function (i) { return d.getElementById(i).value; };
-      var body = { name: v("f_name"), type: v("f_type"), tagline: v("f_tag"), desc: v("f_desc"), features: v("f_feat").split("\n"), compat: v("f_compat"), licence: v("f_lic"), free: fr.checked, usd: v("f_usd"), inr: v("f_inr"), buyUrl: v("f_buy"), sold: v("f_sold"), extras: editing.extras, status: v("f_status"), cover: editing.cover, video: editing.video, files: editing.files };
+      var body = { name: v("f_name"), type: v("f_type"), tagline: v("f_tag"), desc: v("f_desc"), features: v("f_feat").split("\n"), compat: v("f_compat"), licence: v("f_lic"), free: fr.checked, usd: v("f_usd"), inr: v("f_inr"), buyUrl: v("f_buy"), sold: v("f_sold"), rating: v("f_rating"), reviews: v("f_reviews"), extras: editing.extras, status: v("f_status"), cover: editing.cover, video: editing.video, files: editing.files };
       put("products/" + p.id, "PUT", body).then(function () { toast("Saved"); load(); }).catch(function (e) { d.getElementById("ferr").textContent = e.message; });
     };
     b.scrollIntoView({ behavior: "smooth" });

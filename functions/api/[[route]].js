@@ -7,8 +7,8 @@ const MAX_UPLOAD = 95 * 1024 * 1024; // Cloudflare request body limit is 100 MB
 const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
 
 
-const soldMap = async (env) => { const m = {}; try { const { results } = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'sold:%'").all(); for (const r of results) m[r.k.slice(5)] = Number(r.v) || 0; } catch (e) {} return m; };
-const withSold = (o, m, r) => { if (!r.free && m[r.id] > 0) o.sold = m[r.id]; return o; };
+const soldMap = async (env) => { const m = {}; try { const { results } = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'sold:%' OR k LIKE 'rating:%'").all(); for (const r of results) { if (r.k.startsWith("sold:")) m[r.k.slice(5)] = Number(r.v) || 0; else { try { m[r.k] = JSON.parse(r.v); } catch (e) {} } } } catch (e) {} return m; };
+const withSold = (o, m, r) => { if (!r.free && m[r.id] > 0) o.sold = m[r.id]; const rt = m["rating:" + r.id]; if (rt && rt.r > 0 && rt.n > 0) { o.rating = rt.r; o.reviews = rt.n; } return o; };
 export async function onRequest({ request, env, params }) {
   const route = [].concat(params.route || []);
   const method = request.method;
@@ -156,7 +156,7 @@ export async function onRequest({ request, env, params }) {
         const { results } = await env.DB.prepare("SELECT * FROM products ORDER BY sort, created").all();
         const sm = await soldMap(env);
         const ex = {}; try { const q = await env.DB.prepare("SELECT k,v FROM settings WHERE k LIKE 'extras:%'").all(); for (const r of q.results) ex[r.k.slice(7)] = JSON.parse(r.v); } catch (e) {}
-        return json({ products: results.map((r) => Object.assign(adminProduct(r), { sold: sm[r.id] || 0, extras: ex[r.id] || [] })) });
+        return json({ products: results.map((r) => Object.assign(adminProduct(r), { sold: sm[r.id] || 0, rating: (sm["rating:" + r.id] || {}).r || 0, reviews: (sm["rating:" + r.id] || {}).n || 0, extras: ex[r.id] || [] })) });
       }
       if (b === "products" && c && method === "PUT") {
         const d = await request.json().catch(() => null);
@@ -187,6 +187,8 @@ export async function onRequest({ request, env, params }) {
           okKey(d.cover, "pub/"), okKey(d.video, "pub/"), JSON.stringify(files), buyUrl, sort, existing ? existing.created : Date.now()).run();
         const sold = Math.max(0, Math.min(10000000, Math.floor(Number(d.sold) || 0)));
         await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("sold:" + id, String(sold)).run();
+        const rating = Math.max(0, Math.min(5, Math.round((Number(d.rating) || 0) * 10) / 10)), reviews = Math.max(0, Math.min(10000000, Math.floor(Number(d.reviews) || 0)));
+        await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("rating:" + id, JSON.stringify({ r: rating, n: reviews })).run();
         const extras = (Array.isArray(d.extras) ? d.extras : []).filter((f) => f && okKey(f.key, "extras/")).slice(0, 10).map((f) => ({ key: f.key, name: clip(f.name, 120), size: Number(f.size) || 0 }));
         await env.DB.prepare("INSERT INTO settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("extras:" + id, JSON.stringify(extras)).run();
         return json({ ok: true, id });

@@ -1,6 +1,14 @@
 /* Zenvy Studio storefront script (no dependencies). */
 (function () {
   "use strict";
+  function starsLine(p, cls) {
+    if (!(p.rating > 0 && p.reviews > 0)) return "";
+    var r = Math.max(0, Math.min(5, Number(p.rating))), pct = (r / 5 * 100).toFixed(1);
+    return '<div class="stars' + (cls ? " " + cls : "") + '" title="' + r.toFixed(1) + ' out of 5"><span class="st"><span class="st0">\u2605\u2605\u2605\u2605\u2605</span><span class="st1" style="width:' + pct + '%">\u2605\u2605\u2605\u2605\u2605</span></span><b>' + r.toFixed(1) + '</b><span class="rv2">(' + Number(p.reviews).toLocaleString("en-IN") + (p.reviews == 1 ? " review" : " reviews") + ')</span></div>';
+  }
+  function fillSocial() {
+    $$("[data-social]").forEach(function (el) { var p = byId(el.getAttribute("data-social")); el.innerHTML = p ? starsLine(p) + soldLine(p) : ""; });
+  }
   function soldLine(p, cls) { return (!p.free && p.sold > 0) ? '<div class="sold' + (cls ? " " + cls : "") + '"><span class="sdot"></span>' + Number(p.sold).toLocaleString("en-IN") + " people bought last month</div>" : ""; }
   var d = document, $ = function (s, e) { return (e || d).querySelector(s); }, $$ = function (s, e) { return [].slice.call((e || d).querySelectorAll(s)); };
   var FALLBACK = window.ZV_FALLBACK || {};
@@ -89,6 +97,7 @@
     $$("[data-price]").forEach(function (el) {
       var p = byId(el.getAttribute("data-price")); if (p) { el.textContent = p.price; markSale(el); }
     });
+    fillSocial();
   }
   function fallbackPrices() {
     // No server available: pick the price from Cloudflare's country trace.
@@ -121,7 +130,7 @@
   var SOON = '<div class="pcard soon-card rv"><div class="cover soon"><span class="tag">More to come</span><span class="cv-t">Presets · MOGRTs · Projects</span></div><div class="pb"><h3>More tools on the way</h3><p>Presets, MOGRTs, project files and plugins, some of them free. New releases land here first.</p></div></div>';
   function card(p, i) {
     var cover = safe(p.cover);
-    return '<a class="pcard rv" style="--d:' + (i * 80) + 'ms" href="' + esc(href(p)) + '" data-type="' + esc(p.type || "") + '" data-app="' + esc(p.compat || "") + '"><div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '<span class="cv-t">' + esc(p.type) + "</span>") + '<span class="tag">' + esc(p.type) + '</span></div><div class="pb"><h3>' + esc(p.name) + "</h3><p>" + esc(p.tagline) + "</p>" + soldLine(p, "sm") + '<div class="pf">' + (p.free ? '<span class="free">Free</span>' : '<span class="price">' + esc(p.price) + "</span>") + '<span class="go">' + (p.free ? "Get it" : "View") + "<span>" + ARR15 + "</span></span></div></div></a>";
+    return '<a class="pcard rv" style="--d:' + (i * 80) + 'ms" href="' + esc(href(p)) + '" data-type="' + esc(p.type || "") + '" data-app="' + esc(p.compat || "") + '"><div class="cover">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy">' : '<span class="cv-t">' + esc(p.type) + "</span>") + '<span class="tag">' + esc(p.type) + '</span></div><div class="pb"><h3>' + esc(p.name) + "</h3><p>" + esc(p.tagline) + "</p>" + starsLine(p, "sm") + soldLine(p, "sm") + '<div class="pf">' + (p.free ? '<span class="free">Free</span>' : '<span class="price">' + esc(p.price) + "</span>") + '<span class="go">' + (p.free ? "Get it" : "View") + "<span>" + ARR15 + "</span></span></div></div></a>";
   }
   function renderGrids() {
     $$("[data-grid]").forEach(function (g) {
@@ -221,7 +230,7 @@
       : p.plugin ? ["7-day free trial, no card needed", "One payment, no subscription", "Refundable within 7 days (paid plugins)", "Support on Discord"]
       : ["Download link arrives by email", "Final sale: paid assets aren’t refundable", "Questions? Ask on Discord"];
     var feats = (p.features || []).map(function (f, i) { return '<div class="feat rv" style="--d:' + (i * 90) + 'ms"><span class="n">0' + (i + 1) + "</span><h3>" + esc(f) + "</h3></div>"; }).join("");
-    return '<section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the store</a><div class="pgrid">' + media + '<div class="buy"><div class="row"><span class="pill">' + esc(p.type) + "</span></div><h1>" + esc(p.name) + '</h1><p class="sub2" style="font-size:18px">' + esc(p.desc || p.tagline) + '</p><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">' + esc(p.price) + "</span>" + (p.free ? "" : '<span class="sub2" style="font-weight:500">one-time payment</span>') + '</div>' + soldLine(p) + '<div class="row" data-product="' + esc(p.id) + '"></div><div class="note">' + notes.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div></div></div></section>" +
+    return '<section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the store</a><div class="pgrid">' + media + '<div class="buy"><div class="row"><span class="pill">' + esc(p.type) + "</span></div><h1>" + esc(p.name) + '</h1><p class="sub2" style="font-size:18px">' + esc(p.desc || p.tagline) + '</p><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">' + esc(p.price) + "</span>" + (p.free ? "" : '<span class="sub2" style="font-weight:500">one-time payment</span>') + '</div>' + starsLine(p) + soldLine(p) + '<div class="row" data-product="' + esc(p.id) + '"></div><div class="note">' + notes.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div></div></div></section>" +
       (feats ? '<section class="sec"><span class="label rv">What you get</span><div class="feats">' + feats + "</div></section>" : "") +
       '<section class="sec"><span class="label rv">Details</span><div class="spec rv"><div><span>Works with</span><span>' + esc(p.compat || "Premiere Pro") + "</span></div><div><span>Licence</span><span>" + esc(p.licence || "Use in your own and client work") + "</span></div><div><span>Payment</span><span>" + (p.free ? "Free" : "One time, no subscription") + "</span></div></div></section>";
   }

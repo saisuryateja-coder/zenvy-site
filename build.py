@@ -146,6 +146,7 @@ def product_page(p):
 <section class="hero phero prod"><div class="ctn"><a class="pillbtn back ld" href="/store/">{ico('back',14)}Back to the store</a>
 <div class="pgrid"><div class="media ld" style="--d:.1s;padding:0"><video class="hloop" autoplay muted loop playsinline preload="auto" poster="/binsync-loop-3d-poster.jpg" aria-label="BinSync animation: downloads become Premiere bins"><source src="/binsync-loop-3d.mp4" type="video/mp4"></video></div>
 <div class="buy"><div class="ld" style="--d:.16s"><span class="pill">{E(p["type"])}</span></div><h1 class="ld" style="--d:.22s">{E(p["name"])}<span class="h1sub">Auto-import files into Premiere Pro bins</span></h1><p class="sub2 ld" style="--d:.28s;font-size:18px">{E(p["desc"])}</p>
+<div class="social ld" style="--d:.3s" data-social="{p["id"]}"></div>
 <div class="pricerow ld" style="--d:.34s"{(f' data-was-inr="{E(C["sale"]["was_inr"])}" data-was-usd="{E(C["sale"].get("was_usd",""))}"' if C.get("sale",{}).get("on") else "")}>{(f'<span class="salebadge" data-sale hidden>{E(C["sale"]["label"])}</span><span class="salebrk"></span>' if C.get("sale",{}).get("on") else "")}<s class="was" data-was hidden></s><span class="big" data-price="{p["id"]}">&nbsp;</span><span class="sub2">one-time payment</span></div>
 <div class="row ld" style="--d:.4s" data-product="{p["id"]}">{buybtn}</div>
 <div class="note ld" style="--d:.46s">{"".join(f"<span>{E(n)}</span>" for n in notes)}</div></div></div></div></section>
