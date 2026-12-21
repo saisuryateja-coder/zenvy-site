@@ -33,7 +33,7 @@ def page(path, title, desc, body, nav="", head="", ogimg=None, ogtype="website")
     t = title if path == "" else f"{title} · Zenvy Studio"
     dsc = html.unescape(re.sub("<[^>]+>", "", desc))
     on = lambda k: " on" if nav == k else ""
-    if path == "": head += ld({"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": URL + "/#org", "name": "Zenvy Studio", "url": URL + "/", "logo": URL + "/favicon.svg", "email": EM}, {"@type": "WebSite", "name": "Zenvy Studio", "url": URL + "/", "publisher": {"@id": URL + "/#org"}}]})
+    if path == "": head += ld({"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": URL + "/#org", "name": "Zenvy Studio", "url": URL + "/", "logo": URL + "/favicon.svg", "email": EM, "description": "Plugins, assets, presets, templates and project files that save video editors time and help them level up."}, {"@type": "WebSite", "name": "Zenvy Studio", "url": URL + "/", "publisher": {"@id": URL + "/#org"}}]})
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -49,7 +49,7 @@ def page(path, title, desc, body, nav="", head="", ogimg=None, ogtype="website")
 <button class="burger" id="burger" type="button" aria-label="Open menu">{ico('menu',20)}</button></header>
 <main id="main">{body}</main>
 <footer class="foot"><div class="ctn"><div class="fcols">
-<div class="fbrand"><span class="logo">{LOGO}<span><b>zenvy</b><small>studio</small></span></span><p class="sub2">Tools and assets for Premiere Pro and After Effects editors.</p><p class="fine">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p></div>
+<div class="fbrand"><span class="logo">{LOGO}<span><b>zenvy</b><small>studio</small></span></span><p class="sub2">Plugins, assets, presets and templates that save editors time and help them level up.</p><p class="fine">Adobe, Premiere Pro and After Effects are trademarks of Adobe Inc. Zenvy Studio is an independent creator and is not made by, or affiliated with, Adobe.</p></div>
 <div class="fcol"><b>Store</b><a href="/store/">All products</a><a href="/binsync/">BinSync</a><a href="/#how">How it works</a><a href="/guides/">Guides</a></div>
 <div class="fcol"><b>Help</b><a href="/help/">Support</a><a href="/refund-policy/">Refund policy</a><a href="/terms/">Terms of service</a><a href="/privacy/">Privacy policy</a><a href="/license/">Licence agreement</a></div>
 <div class="fcol"><b>Contact</b><a href="mailto:{EM}">{EM}</a><a class="btn sm nd" data-discord href="{DL}" rel="noopener">{ico('chat',16)}Join the Discord</a></div>
@@ -102,7 +102,7 @@ def shop(h, link=True):
 TILES = [(f"{TD} days", "Free trial on paid plugins"), ("Pay once", "No subscription"), ("2", "Computers per licence key"), ("Instant", "Download after payment")]
 HOW = ["Drop a file into a folder on your disk.", "BinSync spots it and asks before it moves anything.", "The file shows up in the matching bin in your project."]
 pages[""] = page("", "Zenvy Studio · Tools for Premiere Pro and After Effects editors",
- "Plugins, presets, MOGRTs and project files for Premiere Pro and After Effects editors. One-time payment, 7-day free trial on plugins.", f"""
+ "Plugins, assets, presets, templates and project files for Premiere Pro and After Effects editors. Save time on repetitive work and level up your editing. 7-day free trial on plugins.", f"""
 <section class="hero"><div class="ctn"><a class="badge ld" href="/binsync/"><em>New</em>BinSync for Premiere Pro<span class="ar">{ico('arr',12)}</span></a>
 <h1 class="ld" style="--d:.08s">Everything an editor needs, ready to download.</h1>
 <p class="sub ld" style="--d:.18s">Plugins, presets, MOGRTs and project files for Premiere Pro and After Effects. Pay once and download straight away.</p>
@@ -200,7 +200,7 @@ pages["guides"] = page("guides", "Premiere Pro workflow guides", "Practical guid
 
 pages["terms"] = prose("Terms of service", "The rules for using this website and buying from Zenvy Studio.", [
 ("1. Who we are", P("Zenvy Studio is an independent creator (&ldquo;we&rdquo;, &ldquo;us&rdquo;). The best way to reach us is "+mail+".")),
-("2. What we sell", P("We sell and share digital products for Adobe Premiere Pro and After Effects, such as plugins, presets, MOGRTs and project files. Some are free, some are paid. Zenvy Studio is not affiliated with Adobe.")),
+("2. What we sell", P("We sell and share digital products for Adobe Premiere Pro and After Effects, such as plugins, assets, presets, templates, MOGRTs and project files. Some are free, some are paid. Zenvy Studio is not affiliated with Adobe.")),
 (f"3. Free trial", P(f"Every plugin comes with a {TD}-day free trial. Trials are for evaluation, one per person and computer, and may stop working after {TD} days until you buy a licence.")),
 ("4. Orders and payment", P("Payments are handled by a third-party payment provider that acts as the Merchant of Record for paid orders. Prices are shown in your local currency where available, and taxes are included or added at checkout as required. The provider&rsquo;s own terms apply to the payment.")),
 ("5. Delivery", P("Paid products are delivered digitally by email after payment. Licence keys and download links are for the buyer only.")),
